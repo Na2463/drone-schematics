@@ -4,9 +4,910 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Khung Quadcopter 8-Inch DIY (V4 / Rev 4.0 — Full Cơ Khí 80×110×35mm &amp; Đi Dây Pin-to-Pin STM32F411 + HC-05)</title>
-  <link rel="stylesheet" href="./web_3d_drone_8inch/styles.css">
+  <style>
+/* ============================================================================
+   DIY 8-INCH QUADCOPTER (PVC Ø16mm + 3D PRINT) — 3D CAD ASSEMBLY WORKBENCH CSS
+   Compliant with Modern Web Guidance: slider, brand-consistent-forms, browser-ui-theming
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+  --brand-color: #38bdf8;
+  --brand-color-strong: #0ea5e9;
+  --accent-amber: #f59e0b;
+  --accent-green: #22c55e;
+  --accent-teal: #2dd4bf;
+  --accent-purple: #c084fc;
+  --accent-red: #ef4444;
+
+  --bg-canvas: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.92);
+  --bg-card: #131e33;
+  --bg-elevated: #1e293b;
+  --border-subtle: #283752;
+  --border-focus: #38bdf8;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  accent-color: var(--brand-color);
+  scrollbar-color: #475569 #0f172a;
+  scrollbar-width: auto;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== GLOBAL TOP NAVIGATION BAR (3 PAGES) ==================== */
+.site-nav-bar {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 14px;
+  background: #060a12;
+  border-bottom: 1px solid #1e2d46;
+  z-index: 40;
+}
+
+.site-nav-brand {
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #94a3b8;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.site-nav-link {
+  text-decoration: none;
+  color: #cbd5e1;
+  background: #111c30;
+  border: 1px solid #263854;
+  border-radius: 7px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
+}
+
+.site-nav-link:hover {
+  color: #ffffff;
+  border-color: #38bdf8;
+  background: #1a2b49;
+}
+
+.site-nav-link:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.site-nav-link.is-active {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+::selection {
+  background-color: rgba(56, 189, 248, 0.32);
+  color: #ffffff;
+}
+
+/* Main Workbench Grid Layout */
+.workbench-layout {
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: 340px 1fr 370px;
+  grid-template-rows: 58px 1fr;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* 1. Top Engineering Header Bar */
+.top-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px;
+  background: linear-gradient(90deg, #0b1324 0%, #111d35 50%, #0b1324 100%);
+  border-block-end: 1px solid var(--border-subtle);
+  z-index: 20;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+  color: #041322;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+  user-select: none;
+}
+
+.brand-titles h1 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-titles p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.header-kpi-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kpi-pill strong {
+  color: var(--brand-color);
+  font-weight: 700;
+}
+
+.kpi-pill.ok strong {
+  color: var(--accent-green);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.btn:hover {
+  background: #273752;
+  border-color: #4b6794;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-color);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+}
+
+.btn-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #fcd34d;
+}
+
+.btn-amber:hover {
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--brand-color);
+  color: #7dd3fc;
+}
+
+/* 2. Left Sidebar: Exploded View, Assembly Steps & Layer Toggles */
+.sidebar-left,
+.sidebar-right {
+  background: var(--bg-panel);
+  backdrop-filter: blur(12px);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+}
+
+.sidebar-left {
+  border-inline-end: 1px solid var(--border-subtle);
+}
+
+.sidebar-right {
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--brand-color);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   MODERN WEB GUIDANCE: Brand-Consistent Range Slider (`slider` guide)
+   Separate WebKit & Firefox rule blocks, progress() + @supports fallback
+   ============================================================================ */
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+input[type="range"].cad-range-slider {
+  --slider-track-size: 0.5rem;
+  --slider-thumb-size: 1.25rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #334155;
+  --slider-fill-color: #38bdf8;
+  --slider-thumb-color: #f8fafc;
+  --slider-direction: to right;
+  --control-value: 0;
+  --attr-min: 0;
+  --attr-max: 100;
+  --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].cad-range-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+/* WebKit/Blink track & thumb (declared separately from Firefox) */
+input[type="range"].cad-range-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].cad-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2px solid var(--slider-fill-color);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+
+/* Firefox track, progress & thumb */
+input[type="range"].cad-range-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].cad-range-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].cad-range-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--slider-fill-color);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+
+input[type="range"].cad-range-slider:focus-visible {
+  outline: 2px solid var(--slider-fill-color);
+  outline-offset: 4px;
+}
+
+.quick-explode-btns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+/* Assembly Steps Controls */
+.step-progress-bar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.step-dot-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border-radius: 5px;
+  padding-block: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.step-dot-btn.completed {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.step-dot-btn.current {
+  background: var(--brand-color);
+  border-color: #7dd3fc;
+  color: #041322;
+}
+
+.step-dot-btn:focus-visible {
+  outline: 2px solid var(--brand-color);
+  outline-offset: 2px;
+}
+
+.step-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #2b3d5c;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.step-box-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-block-end: 4px;
+}
+
+.step-box-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0 0 8px 0;
+}
+
+.step-box-tip {
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+  border-inline-start: 3px solid var(--accent-amber);
+  color: #fde68a;
+}
+
+.step-nav-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Layer Toggles (Compliant with brand-consistent-forms + @supports not fallback) */
+.layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.layer-toggle-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  font-size: 12.5px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.layer-toggle-label:hover {
+  background: rgba(39, 55, 82, 0.85);
+}
+
+.layer-toggle-label:has(input:checked) {
+  border-color: rgba(56, 189, 248, 0.48);
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.layer-name-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.layer-color-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.layer-toggle-label input[type="checkbox"] {
+  inline-size: 17px;
+  block-size: 17px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--brand-color);
+}
+
+.layer-toggle-label input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--brand-color);
+  outline-offset: 2px;
+}
+
+/* Fallback for browsers without accent-color (`brand-consistent-forms` guide) */
+@supports not (accent-color: var(--brand-color)) {
+  .layer-toggle-label input[type="checkbox"].visually-hidden {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .layer-toggle-label {
+    position: relative;
+    padding-left: 2.2rem;
+  }
+
+  .layer-toggle-label input[type="checkbox"] + span::before {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 2px solid #94a3b8;
+    background: #0f172a;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  .layer-toggle-label input[type="checkbox"]:focus-visible + span::before {
+    outline: 2px solid var(--brand-color);
+    outline-offset: 2px;
+  }
+
+  .layer-toggle-label input[type="checkbox"]:checked + span::before {
+    background-color: var(--brand-color);
+    border-color: var(--brand-color);
+  }
+
+  .layer-toggle-label input[type="checkbox"]:checked + span::after {
+    content: "✓";
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #041322;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+}
+
+/* 3. Center 3D Viewport */
+.viewport-container {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #132038 0%, #070b14 75%);
+}
+
+#three-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#three-canvas:active {
+  cursor: grabbing;
+}
+
+/* Floating Viewport HUD Overlays */
+.viewport-hud-top {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  gap: 8px;
+}
+
+.hud-camera-bar,
+.hud-status-badge {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(11, 19, 36, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+
+.hud-status-badge {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.viewport-hud-bottom {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  gap: 10px;
+}
+
+.hud-legend {
+  pointer-events: auto;
+  background: rgba(11, 19, 36, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 4. Right Sidebar: Interactive Part Inspector & Engineering Audit Table */
+.inspector-highlight-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.18) 0%, rgba(30, 41, 59, 0.7) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.inspector-part-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.inspector-part-code {
+  margin: 2px 0 0 0;
+  font-size: 11.5px;
+  font-family: Consolas, "Courier New", monospace;
+  color: #7dd3fc;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.spec-item {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid #24334d;
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+
+.spec-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.spec-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  margin-block-end: 2px;
+}
+
+.spec-val {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spec-note-box {
+  background: rgba(34, 197, 94, 0.1);
+  border-inline-start: 3px solid var(--accent-green);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #dcfce7;
+}
+
+.spec-alt-box {
+  background: rgba(192, 132, 252, 0.1);
+  border-inline-start: 3px solid var(--accent-purple);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #f3e8ff;
+}
+
+/* Quick Select Part Chips */
+.part-chips-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.part-chip-btn {
+  appearance: none;
+  text-align: start;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.part-chip-btn:hover {
+  background: #263650;
+  color: #ffffff;
+}
+
+.part-chip-btn.selected {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--brand-color);
+  color: #ffffff;
+}
+
+.part-chip-btn:focus-visible {
+  outline: 2px solid var(--brand-color);
+  outline-offset: 2px;
+}
+
+/* Clearance Audit Mini Table */
+.audit-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.audit-table th,
+.audit-table td {
+  padding: 5px 7px;
+  border-block-end: 1px solid #223049;
+  text-align: start;
+}
+
+.audit-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.audit-table td.num {
+  text-align: end;
+  font-family: Consolas, monospace;
+  color: #7dd3fc;
+}
+
+@media (max-width: 1180px) {
+  .workbench-layout {
+    grid-template-columns: 300px 1fr 320px;
+  }
+}
+@media (max-width: 960px) {
+  html, body {
+    overflow-y: auto;
+    block-size: auto;
+    min-block-size: 100%;
+  }
+  .workbench-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 52vh auto auto;
+  }
+  .top-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .viewport-container {
+    min-block-size: 52vh;
+  }
+}
+/* Fallback banner if all Three.js CDNs are unreachable */
+.cdn-error-banner {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  max-inline-size: 460px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid #ef4444;
+  color: #f8fafc;
+  text-align: center;
+  z-index: 50;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.cdn-error-banner h3 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: #fca5a5;
+}
+.cdn-error-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+  </style>
 </head>
 <body>
+  <nav class="site-nav-bar" aria-label="Điều hướng giữa 3 trang dự án Drone">
+    <span class="site-nav-brand">DRONE PROJECT HUB</span>
+    <div class="site-nav-links">
+      <a href="index.html" class="site-nav-link">Buồng lái BLE</a>
+      <a href="drone_schematics_viewer.html" class="site-nav-link">Sơ đồ mạch (2 bản)</a>
+      <a href="drone_8inch_3d.html" class="site-nav-link is-active" aria-current="page">Mô hình 3D 8-Inch</a>
+    </div>
+  </nav>
   <div class="workbench-layout">
     <!-- 1. TOP HEADER BAR -->
     <header class="top-header">
@@ -378,7 +1279,2470 @@
     </aside>
   </div>
 
-  <script src="./web_3d_drone_8inch/three.min.js"></script>
-  <script src="./web_3d_drone_8inch/app.js"></script>
+  <!-- Three.js r128 via CDN (primary: jsDelivr, auto-fallback: cdnjs -> unpkg) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+function initDrone3DWorkbench() {
+/* ============================================================================
+   DIY 8-INCH QUADCOPTER V4 (REV 4.0: PVC16-QUAD8-X374-V4) — 3D WEB WORKBENCH
+   Full Mechanical & Pin-to-Pin STM32F411 BlackPill + HC-05 V3.0 Architecture:
+     - Part 1: 80x110x35mm Monoblock Center Hub (Wheelbase 374.0mm, Prop-to-Body
+       clearance = 18.69mm sharp / 24.90mm chamfer; Tier-1 15mm Power Bay with
+       PDB, 1000uF 35V Low-ESR Capacitor & VBAT 10k/1k + 100nF divider; Tier-2
+       20mm Control Bay with Snap-Fit STM32F411 BlackPill + 4-pin SWD rear port,
+       center (0,0) anti-vibration MPU-6050, forward-antenna HC-05 V3.0, and
+       nose under-belly VL53L0X; 2 elliptical 6x12mm wire holes on each PVC arm).
+     - Part 2: 100% Pin-to-Pin 3D Smooth TubeGeometry Wiring with exact color codes
+       and per-wire Hover/Click Raycasting Inspector:
+         * Red (#ff3b30): +5V BEC (ONLY from ESC M1 -> STM32 5V & HC-05 VCC;
+           ESC M2, M3, M4 red wires drawn as heat-shrink insulated NC stubs!)
+         * Orange (#ff9500): +3.3V (STM32 3V3 -> MPU-6050 VCC & VL53L0X VIN)
+         * Dark Gray/Black (#48484a): Common GND (4x ESC, MPU-6050 GND+AD0,
+           VL53L0X GND, HC-05 GND, VBAT GND -> STM32 G)
+         * Yellow (#ffcc00): 4x PWM ESC (M1->PA6, M2->PA7, M3->PB0, M4->PB1)
+         * Blue (#007aff): UART2 HC-05 (RXD->PA2, TXD->PA3)
+         * Green (#34c759): Dual Independent I2C Buses (I2C1 MPU-6050: SCL->PB6,
+           SDA->PB7; I2C2 VL53L0X: SCL->PB10, SDA->PB3)
+         * Purple (#af52de): Interrupt/Control (HC-05 STATE->PA5, MPU-6050 INT->PB8,
+           VL53L0X GPIO1->PB9, VL53L0X XSHUT->PB5)
+         * Brown (#a2845e): VBAT ADC (10k/1k + 100nF OUT -> STM32 PA4)
+   ============================================================================ */
+
+(function () {
+  "use strict";
+
+  // --- 1. ENGINEERING CONSTANTS (1 unit = 1.00 mm, NWU Frame: +X Front, +Y Left, +Z Up) ---
+  const GEOM = {
+    wheelbase: 374.0,
+    armRadius: 187.0,                  // L_arm = 187.0 mm
+    motorCoordXY: 187.0 / Math.SQRT2,  // d = 132.2289 mm (Prop-to-Body 80x110 = 18.69mm >= 18mm!)
+    propDiam: 203.2,                   // 8 inch = 203.2 mm
+    propRadius: 101.6,
+    pvcOD: 16.0,
+    pvcID: 13.0,
+    pvcRIn: 30.0,
+    pvcROut: 201.0,
+    pvcLen: 171.0,                     // 201 - 30 = 171.0 mm
+    armZ: 12.0,                        // PVC pipe centerline Z
+    bodyLenX: 110.0,                   // V4 Length = 110.0 mm
+    bodyWidY: 80.0,                    // V4 Width = 80.0 mm
+    tier1Height: 15.0,                 // Tier 1 Power Bay = 15.0 mm (Z = 0..15)
+    tier2Height: 20.0,                 // Tier 2 Control Bay = 20.0 mm (Z = 15..35)
+    topPlateZ: 35.0,                   // Total internal bay height = 35.0 mm
+    topPlateThick: 3.0,
+    groundZ: -68.0
+  };
+
+  // --- 2. PART & WIRE GROUP INSPECTOR DATABASE (REV 4.0 / V4) ---
+  const PART_SPECS = {
+    wire_i2c1_mpu: {
+      name: "I2C1_SCL / SDA / INT: MPU-6050 (Tâm 0,0) → STM32 PB6, PB7, PB8",
+      cadFile: "Bus I2C1 Độc Lập (400kHz Fast-Mode, Địa chỉ 0x68) — Hover từng sợi dây để xem chi tiết",
+      material: "Xanh lá (#34c759: SCL/SDA) | Tím (#af52de: INT) | Cam (#ff9500: +3.3V) | Đen (#48484a: GND+AD0)",
+      mass: "MPU-6050 [SCL→PB6, SDA→PB7, INT→PB8, VCC→3V3, GND/AD0→G]",
+      dimensions: "Đọc Gyro/Accel 1kHz qua I2C1_SCL (PB6) & I2C1_SDA (PB7) + Ngắt cứng EXTI8 (PB8)",
+      coords: "Từ cảm biến MPU-6050 trên bệ xốp chống rung tại tâm (0, 0, +18.2) mm → Hàng chân phải STM32",
+      note: "Chân AD0 của MPU-6050 được nối trực tiếp xuống GND để khóa cứng địa chỉ I2C1 ở 0x68. Bus I2C1 hoàn toàn tách biệt khỏi cảm biến laser VL53L0X.",
+      alt: "Hover chuột trực tiếp lên sợi dây Xanh lá (PB6/PB7), Tím (PB8) hoặc Cam (3V3) trong mô hình 3D để kiểm tra từng chân riêng lẻ!"
+    },
+    wire_i2c2_vl53: {
+      name: "I2C2_SCL / SDA & CTRL: VL53L0X (Mũi Dưới Bụng) → STM32 PB10, PB3, PB9, PB5",
+      cadFile: "Bus I2C2 Độc Lập (400kHz, Địa chỉ 0x29) — Không gây nghẽn Bus I2C1 của IMU",
+      material: "Xanh lá (#34c759: SCL/SDA) | Tím (#af52de: GPIO1/XSHUT) | Cam (#ff9500: +3.3V) | Đen (#48484a: GND)",
+      mass: "VL53L0X [SCL→PB10, SDA→PB3, GPIO1→PB9, XSHUT→PB5, VIN→3V3, GND→G]",
+      dimensions: "Đo độ cao Laser ToF dưới mũi (X = +47.0mm, ngoài vùng che của khay pin LiPo)",
+      coords: "Đi từ hốc mũi dưới bụng (+47.0, 0, -4.5) mm theo rãnh mũi lên Tầng 2 vào chân PB10, PB3, PB9, PB5",
+      note: "Tách riêng VL53L0X sang Bus I2C2 (PB10/PB3) kèm chân ngắt GPIO1 → PB9 (EXTI9) và chân khởi tạo XSHUT → PB5 giúp vòng lặp PID 1kHz trên I2C1 không bao giờ bị treo khi đo laser.",
+      alt: "Cấp nguồn +3.3V sạch (dây Cam #ff9500) từ chân 3V3 của STM32F411 BlackPill."
+    },
+    wire_pwm_esc: {
+      name: "4× Dây Tín Hiệu PWM ESC (M1..M4) → STM32 PA6, PA7, PB0, PB1 (TIM3)",
+      cadFile: "4 kênh phần cứng Timer 3 đồng bộ (400Hz PWM / Oneshot125)",
+      material: "Vàng (#ffcc00: 4× PWM SIG) | Đen (#48484a: 4× Signal GND gom về chân G của STM32)",
+      mass: "M1(Sau-Phải)→PA6 | M2(Trước-Phải)→PA7 | M3(Sau-Trái)→PB0 | M4(Trước-Trái)→PB1",
+      dimensions: "Dây tín hiệu 26AWG đi từ 4 cục ESC 30A dưới ống PVC qua 4 rãnh hông lên Tầng 2",
+      coords: "Cắm gọn vào cụm chân liên tiếp PA6, PA7, PB0, PB1 ở sườn trái bo mạch STM32F411 BlackPill",
+      note: "Cả 4 chân PA6, PA7, PB0, PB1 đều thuộc cùng bộ định thời phần cứng TIM3 (CH1..CH4) của STM32F411, đảm bảo xuất 4 xung điều tốc motor đồng pha 100%.",
+      alt: "Hover vào từng sợi dây màu Vàng từ 4 góc tay đòn để xem chính xác sợi nào thuộc M1 (PA6), M2 (PA7), M3 (PB0) hay M4 (PB1)."
+    },
+    wire_bec_5v: {
+      name: "Nguồn +5V BEC: CHỈ Nối Từ ESC M1 → STM32 5V & HC-05 VCC (ESC M2, M3, M4 Bọc Co NC)",
+      cadFile: "Quy tắc an toàn nguồn BEC sống còn trên Quadcopter dùng 4 ESC 30A rời",
+      material: "Đỏ (#ff3b30: +5V BEC từ ESC M1) | 3 đầu dây Đỏ của ESC M2, M3, M4 bọc gen co nhiệt cách điện (× NC)",
+      mass: "ESC M1 [+5V BEC] → STM32 [5V] & HC-05 [VCC] | ESC M2, M3, M4 [+5V] → NC (Đã rút chân)",
+      dimensions: "Dây +5V BEC từ ESC M1 cấp dòng 5V/2A ổn định cho cả STM32F411 và module Bluetooth HC-05",
+      coords: "Trên 3 cụm dây của ESC M2, M3, M4 ở rãnh hông hiển thị rõ 3 đầu dây đỏ đã rút và bọc gen co đen/đỏ (NC)",
+      note: "Lưu ý bắt buộc khi lắp thực tế: Tuyệt đối KHÔNG đấu song song 4 đường +5V BEC của 4 cục ESC tuyến tính (7805/LM2596) vào nhau. Chỉ giữ lại dây đỏ +5V của ESC M1, còn 3 dây đỏ của ESC M2, M3, M4 phải nhấc lẫy nhựa rút ra khỏi giắc và bọc gen co nhiệt cách điện (NC)!",
+      alt: "Dây GND tín hiệu (Đen #48484a) của cả 4 ESC vẫn phải nối chung toàn bộ về chân G (GND) của STM32."
+    },
+    wire_uart_hc05: {
+      name: "Giao Tiếp Bluetooth HC-05 V3.0 (6 Chân) → STM32 PA2, PA3, PA5 (+5V & GND, EN=NC)",
+      cadFile: "Bus USART2 (115200 bps) + Chân giám sát kết nối STATE → PA5",
+      material: "Xanh dương (#007aff: RXD/TXD) | Tím (#af52de: STATE) | Đỏ (#ff3b30: VCC +5V) | Đen (#48484a: GND)",
+      mass: "HC-05 [RXD→PA2, TXD→PA3, STATE→PA5, VCC→5V, GND→G, EN→Để trống NC]",
+      dimensions: "Module HC-05 V3.0 (37.0 × 16.0 mm) đặt tại khay gài Tầng 2, đầu ăng-ten hướng ra Mũi (+X)",
+      coords: "Đấu chéo chuẩn UART: HC-05 RXD → STM32 PA2 (USART2_TX) | HC-05 TXD → STM32 PA3 (USART2_RX)",
+      note: "Chân STATE của HC-05 nối về chân PA5 (dây Tím #af52de) giúp STM32 phát hiện tức thời khi đứt kết nối Bluetooth để kích hoạt chế độ tự động hạ cánh an toàn (Failsafe Auto-Landing). Chân EN để trống (NC).",
+      alt: "Module HC-05 V3.0 có sẵn IC ổn áp 3.3V trên đế nên chân VCC được cấp nguồn +5V (dây Đỏ #ff3b30) chung với chân 5V của STM32."
+    },
+    wire_vbat_pa4: {
+      name: "Mạch Cầu Chia Áp VBAT (10kΩ / 1kΩ + C1 100nF) → STM32 PA4 (ADC1_IN4)",
+      cadFile: "Mạch đo áp pin LiPo thời gian thực đặt tại Tầng 1 cạnh PDB",
+      material: "Nâu (#a2845e: VBAT_OUT → PA4) | Đỏ (#ff3b30: +VBAT vào R1 10kΩ) | Đen (#48484a: R2 1kΩ & C1 → GND)",
+      mass: "Điểm giữa R1(10kΩ) & R2(1kΩ) + Tụ lọc C1(100nF) [OUT] → STM32 [PA4]",
+      dimensions: "Tỉ lệ chia áp 1 / (10 + 1) = 1/11: Pin 4S đầy 16.8V → V_PA4 = 1.527V (< ngưỡng an toàn 3.3V của STM32)",
+      coords: "Mạch chia áp đặt tại Tầng 1 (-18.0, -16.0, +3.0) mm; dây Nâu (#a2845e) chạy lên chân PA4 ở Tầng 2",
+      note: "Tụ gốm C1 = 100nF mắc song song với điện trở dưới R2 = 1kΩ tạo bộ lọc thông thấp RC (f_c ≈ 1.75kHz) triệt tiêu hoàn toàn nhiễu gợn sóng PWM từ 4 ESC trước khi đưa vào bộ ADC 12-bit tại chân PA4.",
+      alt: "Khi điện áp pin giảm xuống < 14.0V (3.5V/cell), STM32 cảnh báo pin yếu qua Bluetooth HC-05 và bù hệ số ga tự động."
+    },
+    power_cap_wiring: {
+      name: "Tụ Điện Hóa Low-ESR (1000µF 35V - Ø10×20mm) & Đường Nguồn Động Lực ESC–PDB–XT60–Pin",
+      cadFile: "Tầng 1 (Khoang Nguồn cao 15mm): specs/cad_models/Center_Plate_Bottom.scad",
+      material: "Tụ Panasonic FM Low-ESR 1000µF 35V + PDB 38×38mm + 4 cặp dây ESC 16AWG + Dây tổng 12AWG + XT60",
+      mass: "Trọn bộ PDB + Tụ Low-ESR 1000µF + Cầu chia áp VBAT + Dây nguồn & XT60 = 24.50 g",
+      dimensions: "Tụ trụ Ø10.0 × 20.0 mm trong khay giữ Ø10.2 mm | Khoang Tầng 1 cao 15.0 mm | 4 Rãnh hông 15.0 × 9.5 mm",
+      coords: "4 ESC 30A → 4 Rãnh hông → PDB (-6, 0, +1.5) + Tụ Low-ESR (-30, +14, +6.5) → XT60 Đuôi (-53, 0, +5) ↔ Pin LiPo 4S",
+      note: "Tụ hóa Low-ESR 1000µF 35V hàn ngay gốc đường nguồn PDB giúp dập tắt xung gai điện áp ngược (back-EMF spikes) từ 4 ESC 30A, giữ nguồn +5V BEC và +3.3V sạch tuyệt đối cho STM32 và MPU-6050.",
+      alt: "Ở trạng thái 0% lắp ráp, giắc đực XT60 ở đuôi khung cắm khép kín với giắc cái XT60 và dây nguồn 12AWG nối thẳng xuống cục Pin LiPo 4S dưới bụng."
+    },
+    pvc_wire_slots: {
+      name: "8 Lỗ Thoát Dây Hình Elip (6×12mm) Dưới Bụng 4 Ống PVC Ø16mm & Dây 3 Pha Motor",
+      cadFile: "Mô hình hóa trong: specs/cad_models/Full_Assembly_8inch.scad & specs/design_audit.md (Mục 2.2)",
+      material: "2 lỗ khoét Elip (6.0 × 12.0 mm) dưới bụng mỗi ống PVC + Dây 3 pha 18AWG + Giắc đạn vàng 3.5mm",
+      mass: "4 ống PVC Ø16×1.5mm (dài 171.0 mm) + 12 dây pha motor + 12 cặp giắc đạn 3.5mm",
+      dimensions: "Lỗ Elip 1 (Sát đầu motor): r = 169.0 mm (6×12mm) | Lỗ Elip 2 (Tại ngàm ESC 30A): r = 113.0 mm (6×12mm)",
+      coords: "3 dây pha từ đáy motor chui qua Lỗ Elip 1 vào lòng ống (ID 13mm) rồi chui ra ở Lỗ Elip 2 nối giắc đạn 3.5mm vào ESC",
+      note: "Hai lỗ rãnh elip 6×12mm đặt ở mặt dưới ống giúp giấu kín toàn bộ dây pha motor bên trong lòng ống PVC mà vẫn giữ nguyên vẹn 100% mặt trên chịu uốn của ống.",
+      alt: "Bấm nút 'Zoom Lỗ Dây Ống 6×12' trên thanh Camera để soi cận cảnh mặt dưới ống PVC và 3 giắc đạn vàng 3.5mm."
+    },
+    stm32_swd_board: {
+      name: "Vi Điều Khiển STM32F411CEU6 BlackPill & Cổng Nạp SWD 4 Chân Đuôi (GND, SCK, DIO, 3V3)",
+      cadFile: "Gài trên Khay Tầng 2 Snap-Fit (Không ốc): specs/cad_models/Dual_MCU_Snap_Tray.scad",
+      material: "Bo mạch STM32F411CEU6 (100MHz Cortex-M4F + FPU) + Header nạp SWD 4 chân mạ vàng",
+      mass: "Bo mạch nằm tại Tầng 2 (Khoang Mạch cao 20.0 mm, Z = +15.0 → +35.0 mm)",
+      dimensions: "Kích thước bo: 52.8 × 20.8 mm | Khoảng trống phía đuôi rộng 22.0 mm để cắm thẳng cáp ST-Link V2",
+      coords: "Tâm bo tại (-4.0, +17.0, +17.8) mm | Cổng nạp SWD 4 chân (GND, SCK, DIO, 3V3) tại đuôi (-30.4, +17.0, +19.5) mm",
+      note: "Cổng nạp SWD 4 chân (GND, SCK, DIO, 3V3) ở đuôi STM32 BlackPill quay thẳng ra khoảng trống mở 22mm phía đuôi Tầng 2, giúp bạn cắm trực tiếp đầu dây ST-Link V2 nạp và debug code thời gian thực mà không cần tháo bo mạch!",
+      alt: "Khoang Tầng 2 cao 20.0mm cho phép cắm dây Jumper/Dupont thoải mái không bao giờ bị cấn vào nắp trên."
+    },
+    hc05_bt_board: {
+      name: "Module Bluetooth HC-05 V3.0 (6 Chân: STATE, RXD, TXD, GND, VCC, EN) Hướng Ăng-ten Ra Mũi",
+      cadFile: "Khay gài Snap-Fit góc Phải-Mũi Tầng 2: specs/cad_models/Dual_MCU_Snap_Tray.scad",
+      material: "Module HC-05 V3.0 (6 chân Header) + Ăng-ten vạch đồng 2.4GHz hướng về phía Mũi (+X)",
+      mass: "Khối lượng ~4.2 g (Gài Snap-Fit không dùng ốc tại Tầng 2)",
+      dimensions: "37.0 × 16.0 × 4.0 mm | 6 chân: STATE (PA5), RXD (PA2), TXD (PA3), GND (G), VCC (+5V), EN (NC)",
+      coords: "Đặt tại (+16.0, -18.0, +17.8) mm — Đầu ăng-ten vươn ra phía Mũi (+X = +34.5 mm)",
+      note: "Đặt HC-05 ở góc phải phía mũi và quay đầu ăng-ten ra mũi (+X) giúp sóng Bluetooth 2.4GHz tránh xa hoàn toàn tụ nguồn, mạch PDB và dây dòng lớn XT60 ở đuôi khung.",
+      alt: "Chân EN (chân số 6 ngoài cùng) được đánh dấu để trống (× NC); chân STATE nối về PA5 để kiểm tra trạng thái kết nối."
+    },
+    sensors_imu_tof: {
+      name: "Cảm Biến Góc MPU-6050 Tâm (0,0) Chống Rung (I2C1) & Laser VL53L0X Mũi Dưới Bụng (I2C2)",
+      cadFile: "Bệ chống rung tâm (0,0) & Hốc mũi (+47.0mm) trong Center_Plate_Bottom.scad",
+      material: "Đệm xốp EVA chống rung 3.5mm + MPU-6050 (8 chân, 0x68) + Laser ToF VL53L0X (6 chân, 0x29)",
+      mass: "Tổng khối lượng 2 cảm biến + đệm xốp = 5.50 g",
+      dimensions: "MPU-6050: 21.0 × 16.0 mm đúng tại tâm (0,0) | VL53L0X: 18.0 × 13.0 mm tại mũi dưới bụng (+47.0mm)",
+      coords: "MPU-6050 tại (0.00, 0.00, +18.20) mm | VL53L0X tại (+47.00, 0.00, -4.50) mm (trước khay pin 12.0 mm)",
+      note: "MPU-6050 đặt trên bệ đệm xốp chống rung đúng tại tâm tọa độ (0,0) giao điểm 4 trục motor; VL53L0X đặt ở mũi dưới bụng ngoài vùng che của khay pin LiPo với chùm tia laser chiếu thẳng xuống đất.",
+      alt: "Mỗi cảm biến chạy trên 1 Bus I2C phần cứng riêng biệt của STM32F411 (MPU-6050 trên I2C1 PB6/PB7; VL53L0X trên I2C2 PB10/PB3)."
+    },
+    monoblock_hub: {
+      name: "Khối Hub Trung Tâm V4 (80×110×35mm) Đúc Liền 4 Họng Ống PVC Ø16mm & Nắp Snap-Fit",
+      cadFile: "File CAD: Center_Plate_Bottom.scad & Center_Plate_Top.scad (Wheelbase 374.0mm)",
+      material: "In 3D PETG / ABS (45% Gyroid Infill) — Chỉ dùng đúng 1 chốt ốc M3 xuyên ngang mỗi cánh tay",
+      mass: "Hub dưới 62.0 g + Nắp trên Snap-fit 16.4 g + Khay Tầng 2 12.8 g (Khung rỗng V4 = 249.8 g, AUW = 850.8 g)",
+      dimensions: "Thân 80.0 × 110.0 × 35.0 mm (Tầng 1 cao 15.0 mm, Tầng 2 cao 20.0 mm) | Khoảng hở cánh–thân: 18.69–24.90 mm",
+      coords: "4 chốt ngang giữ ống tại r = 44.0 mm (±31.11, ±31.11, +12.0) mm + 4 ốc góc nắp trên (±47.0, ±16.0) mm",
+      note: "Thiết kế V4 tối ưu hoàn hảo giữa độ gọn (80×110mm, hở cánh ≥ 18.69mm tại Wheelbase 374mm) và độ thoáng khoang mạch (cao 35mm chia 2 tầng 15mm + 20mm).",
+      alt: "Mỗi tay đòn ống PVC Ø16mm chỉ dùng đúng 1 chốt ốc M3×25mm xuyên ngang qua lõi chống bẹp Ø12.85mm; nắp trên dùng 4 vấu gài Snap-fit tháo mở nhanh."
+    }
+  };
+
+  // --- 3. STEP-BY-STEP ASSEMBLY PROCEDURE DATA (7 STEPS REV 4.0 / V4) ---
+  const ASSEMBLY_STEPS = [
+    {
+      step: 1,
+      title: "Bước 1/7: Đặt Khối Hub V4 (80×110×35mm) & Lắp Tầng 1 (PDB, Tụ Low-ESR 1000µF, Cầu VBAT 10k/1k)",
+      desc: "Đặt Khối Hub Trung Tâm V4 (110×80×35mm) lên bàn. Tại Tầng 1 (Khoang Nguồn cao 15mm), lắp Mạch chia nguồn PDB (38×38mm), đặt Tụ điện hóa Low-ESR 1000µF 35V (Ø10×20mm) vào khay giữ cạnh PDB (-30, +14, +6.5mm), lắp mạch cầu chia áp VBAT (10kΩ/1kΩ + C1 100nF) tại (-18, -16, +3mm) và gắn giắc đực XT60 ở đuôi (-53mm).",
+      tip: "Tụ Low-ESR 1000µF 35V hàn ngay gốc nguồn PDB để lọc sạch xung nhiễu, còn cầu chia áp VBAT 10kΩ/1kΩ + 100nF chia áp pin 4S theo tỉ lệ 1/11 để đưa lên chân PA4.",
+      focusPart: "power_cap_wiring",
+      camPreset: "wiring_bay",
+      activeGroups: ["monoblock_hub", "tier1_power_cap"]
+    },
+    {
+      step: 2,
+      title: "Bước 2/7: Đút 4 Ống PVC Ø16mm (Có 2 Lỗ Elip 6×12mm) Vào Họng Hub & Khóa 4 Chốt M3 Ngang",
+      desc: "Đút lõi chống bẹp Ø12.85mm vào 2 đầu của 4 đoạn ống PVC Ø16mm (dài 171mm, mặt dưới mỗi ống đã khoét sẵn 2 lỗ rãnh hình Elip 6×12mm tại r=169mm và r=113mm). Cắm 4 ống vào 4 họng đúc liền góc 45° chạm gờ r=30mm và khóa đúng 1 chốt ốc M3×25mm xuyên ngang mỗi tay tại r=44mm.",
+      tip: "Chỉ với 4 chốt ốc M3 xuyên ngang cho cả 4 cánh tay, khung đạt Wheelbase 374.0mm với khoảng hở cánh 8-inch tới thân đạt 18.69–24.90mm (≥ 18mm).",
+      focusPart: "pvc_wire_slots",
+      camPreset: "iso",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts"]
+    },
+    {
+      step: 3,
+      title: "Bước 3/7: Lắp Motor 2212, Luồn Dây 3 Pha Qua 2 Lỗ Elip 6×12mm & Kẹp 4 ESC 30A Bằng Ngàm Chữ C",
+      desc: "Bắt 4 Motor 2212 lên 4 Đế Motor sàn dày 5mm tại r=187mm. Luồn 3 dây pha motor qua Lỗ Elip 1 (6×12mm tại r=169mm) chạy ngầm trong lòng ống PVC và chui ra tại Lỗ Elip 2 (6×12mm tại r=113mm). Bấm 4 ngàm chữ C không ốc giữ 4 cục ESC 30A dưới bụng ống, cắm 3 giắc đạn 3.5mm và đưa 4 cặp dây nguồn Đỏ/Đen từ 4 ESC qua rãnh hông vào hàn lên PDB Tầng 1.",
+      tip: "Bấm nút 'Zoom Lỗ Dây Ống 6×12' để soi rõ 3 sợi dây pha chui vào Lỗ Elip 1 dưới motor và chui ra ở Lỗ Elip 2 nối giắc đạn 3.5mm vào ESC 30A.",
+      focusPart: "pvc_wire_slots",
+      camPreset: "motor",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts", "motor_mount", "motor_2212", "pvc_slot_phase_wires", "esc_30a", "esc_pdb_power_wires"]
+    },
+    {
+      step: 4,
+      title: "Bước 4/7: Lắp Khay Tầng 2 (Cao 20mm) Cho STM32F411 (Cổng SWD Đuôi), MPU-6050 Tâm (0,0) & HC-05",
+      desc: "Gài cảm biến VL53L0X vào hốc mũi dưới bụng (+47mm). Đặt đệm xốp chống rung và MPU-6050 vào đúng bệ tâm tọa độ (0,0, +18.2mm). Ấn Khay Tầng 2 Snap-fit (94×70mm) vào gờ Z=+15mm, bấm gài STM32F411 BlackPill (cổng nạp SWD 4 chân hướng ra khoảng trống 22mm phía đuôi) và module Bluetooth HC-05 V3.0 (đầu ăng-ten hướng ra phía Mũi +X).",
+      tip: "Nhờ khoảng trống thoáng 22mm phía sau đuôi STM32, bạn cắm thẳng cáp nạp ST-Link V2 vào 4 chân SWD (GND, SCK, DIO, 3V3) dễ dàng mà không cần tháo mạch.",
+      focusPart: "stm32_swd_board",
+      camPreset: "wiring_bay",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts", "motor_mount", "motor_2212", "pvc_slot_phase_wires", "esc_30a", "esc_pdb_power_wires", "control_boards_sensors"]
+    },
+    {
+      step: 5,
+      title: "Bước 5/7: Đi Dây 3D Pin-to-Pin: 4× PWM (PA6/7, PB0/1), +5V BEC (Chỉ ESC M1) & VBAT (PA4)",
+      desc: "Đi 4 sợi dây Vàng (#ffcc00) từ 4 ESC lên STM32: M1→PA6, M2→PA7, M3→PB0, M4→PB1 và gom 4 dây GND Đen (#48484a) về chân G. Chỉ nối duy nhất 1 dây Đỏ (#ff3b30) +5V BEC từ ESC M1 vào chân 5V của STM32 & VCC của HC-05 (dây đỏ của ESC M2, M3, M4 rút ra bọc gen co cách điện NC). Nối dây Nâu (#a2845e) từ cầu chia áp VBAT 10k/1k lên chân PA4.",
+      tip: "Hover hoặc click vào đầu dây bọc co nhiệt (NC) của ESC M2/M3/M4 hoặc dây Nâu VBAT → PA4 để kiểm tra chi tiết trong bảng Inspector!",
+      focusPart: "wire_bec_5v",
+      camPreset: "wiring_bay",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts", "motor_mount", "motor_2212", "pvc_slot_phase_wires", "esc_30a", "esc_pdb_power_wires", "control_boards_sensors", "pin2pin_pwm_bec", "pin2pin_vbat"]
+    },
+    {
+      step: 6,
+      title: "Bước 6/7: Đi Dây 3D Pin-to-Pin: 2 Bus I2C Độc Lập (MPU-6050 & VL53L0X) + UART HC-05 V3.0",
+      desc: "Nối Bus I2C1 (Xanh lá #34c759) từ MPU-6050 tâm (0,0) về PB6 (SCL), PB7 (SDA), dây ngắt Tím (#af52de) INT→PB8, nguồn Cam (#ff9500) 3V3 và Đen GND+AD0. Nối Bus I2C2 độc lập từ VL53L0X ở mũi về PB10 (SCL), PB3 (SDA), dây Tím GPIO1→PB9, XSHUT→PB5. Nối HC-05 V3.0: RXD→PA2, TXD→PA3 (Xanh dương #007aff), STATE→PA5 (Tím), VCC→5V, GND→G (chân EN để trống NC).",
+      tip: "Tất cả các sợi dây 3D đều đi gọn theo rãnh hành lang Tầng 2 (cao 20mm) không cắt xuyên linh kiện. Hãy di chuột qua từng sợi dây để kiểm tra!",
+      focusPart: "wire_i2c1_mpu",
+      camPreset: "wiring_bay",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts", "motor_mount", "motor_2212", "pvc_slot_phase_wires", "esc_30a", "esc_pdb_power_wires", "control_boards_sensors", "pin2pin_pwm_bec", "pin2pin_vbat", "pin2pin_i2c", "pin2pin_uart"]
+    },
+    {
+      step: 7,
+      title: "Bước 7/7: Đậy Nắp Snap-Fit, Gắn Chân Đáp 80mm, Cắm Nguồn Pin LiPo 4S & Lắp 4 Cánh 8-Inch",
+      desc: "Đậy Nắp trên Snap-fit (80×110mm ở Z=+35mm) và khóa 4 ốc góc M3. Kẹp 4 chân đáp cao 80mm dưới ống PVC, gài Khay pin + Pin LiPo 4S dưới bụng (lùi sau cảm biến VL53L0X), cắm khép kín giắc cái XT60 của pin vào giắc đực XT60 ở đuôi khung và lắp 4 cánh quạt 8-inch (Ø203.2mm).",
+      tip: "Bấm nút '🔍 Zoom Khoang Dây & Mạch' bất cứ lúc nào để tự động ẩn nắp trên và soi chi tiết từng sợi dây Pin-to-Pin bên trong!",
+      focusPart: "monoblock_hub",
+      camPreset: "iso",
+      activeGroups: ["monoblock_hub", "tier1_power_cap", "pvc_arm", "hub_cross_bolts", "motor_mount", "motor_2212", "pvc_slot_phase_wires", "esc_30a", "esc_pdb_power_wires", "control_boards_sensors", "pin2pin_pwm_bec", "pin2pin_vbat", "pin2pin_i2c", "pin2pin_uart", "top_plate", "top_corner_screws", "landing_gear", "battery_tray", "battery_xt60_loop", "prop_8inch"]
+    }
+  ];
+
+  // --- 4. SCENE, CAMERA, RENDERER & ORBIT CONTROLLER ---
+  const canvas = document.getElementById("three-canvas");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b14);
+
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 4000);
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    antialias: true,
+    powerPreference: "high-performance"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.72);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.96);
+  dirLight1.position.set(220, 400, 260);
+  dirLight1.castShadow = true;
+  dirLight1.shadow.mapSize.width = 2048;
+  dirLight1.shadow.mapSize.height = 2048;
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.42);
+  dirLight2.position.set(-280, -180, -220);
+  scene.add(dirLight2);
+
+  const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.3);
+  rimLight.position.set(0, 150, -330);
+  scene.add(rimLight);
+
+  // Root CAD Container rotated so Engineering NWU (X Front, Y Left, Z Up) maps to Three.js Y-Up
+  const cadWorld = new THREE.Group();
+  cadWorld.rotation.x = -Math.PI / 2;
+  scene.add(cadWorld);
+
+  const gridHelper = new THREE.GridHelper(640, 32, 0x1e3a5f, 0x111d33);
+  gridHelper.position.y = GEOM.groundZ;
+  scene.add(gridHelper);
+
+  const orbit = {
+    target: new THREE.Vector3(0, -2, 0),
+    desiredTarget: new THREE.Vector3(0, -2, 0),
+    theta: Math.PI * 0.28,
+    phi: Math.PI * 0.31,
+    radius: 480.0,
+    desiredTheta: Math.PI * 0.28,
+    desiredPhi: Math.PI * 0.31,
+    desiredRadius: 480.0,
+    isDragging: false,
+    isPanning: false,
+    lastX: 0,
+    lastY: 0,
+    dragDistance: 0
+  };
+
+  function updateCameraTransform() {
+    orbit.theta += (orbit.desiredTheta - orbit.theta) * 0.14;
+    orbit.phi += (orbit.desiredPhi - orbit.phi) * 0.14;
+    orbit.radius += (orbit.desiredRadius - orbit.radius) * 0.14;
+    orbit.target.lerp(orbit.desiredTarget, 0.14);
+
+    orbit.phi = Math.max(0.06, Math.min(Math.PI - 0.08, orbit.phi));
+    orbit.radius = Math.max(70.0, Math.min(1180.0, orbit.radius));
+
+    const sinPhi = Math.sin(orbit.phi);
+    camera.position.x = orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta);
+    camera.position.y = orbit.target.y + orbit.radius * Math.cos(orbit.phi);
+    camera.position.z = orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta);
+    camera.lookAt(orbit.target);
+  }
+
+  // --- 5. MATERIALS PALETTE (WITH EXACT V4 PIN-TO-PIN WIRE COLORS) ---
+  const MATS = {
+    pvcPipe: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.05 }),
+    pvcInnerDark: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.05, side: THREE.DoubleSide }),
+    pvcFittingAlt: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.3, metalness: 0.08 }),
+    hubMonoblock: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.38, metalness: 0.22 }),
+    topPlateSnap: new THREE.MeshStandardMaterial({ color: 0x3b4f6b, roughness: 0.36, metalness: 0.25 }),
+    petgOrange: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.08 }),
+    petgMotorMount: new THREE.MeshStandardMaterial({ color: 0xfb923c, roughness: 0.34, metalness: 0.1 }),
+    crushSleeveGreen: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4, metalness: 0.08 }),
+    tpuTeal: new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.48, metalness: 0.05 }),
+    batteryTrayAmber: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.1 }),
+    lipoBlue: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.15 }),
+    velcroBlack: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.05 }),
+    xt60Yellow: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.08 }),
+    goldBullet: new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.18, metalness: 0.92 }),
+    steelM3: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 }),
+    motorBody: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.78 }),
+    motorAccentRed: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.28, metalness: 0.65 }),
+    copperWindings: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.8 }),
+    propBladeCCW: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.32, metalness: 0.12 }),
+    propBladeCW: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.32, metalness: 0.12 }),
+    propZoneDisc: new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false }),
+    pdbBoardRed: new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.38, metalness: 0.32 }),
+    vbatBoardGreen: new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.4, metalness: 0.25 }),
+    resistorBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.25 }),
+    lowEsrCapBody: new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.28, metalness: 0.45 }),
+    lowEsrCapStripe: new THREE.MeshStandardMaterial({ color: 0xe4e4e7, roughness: 0.25, metalness: 0.75 }),
+    stm32BlackPill: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.32, metalness: 0.45 }),
+    hc05BlueBoard: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.3 }),
+    hc05GreenSub: new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.36, metalness: 0.3 }),
+    rfShieldSilver: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.9 }),
+    imuPurple: new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.35, metalness: 0.25 }),
+    dampingFoam: new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.85, metalness: 0.02 }),
+    laserConeMat: new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+    escBodyBlue: new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.38, metalness: 0.25 }),
+    escHeatsinkAlu: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.82 }),
+
+    // --- V4 EXACT PIN-TO-PIN WIRE COLORS ---
+    pinRed5V: new THREE.MeshStandardMaterial({ color: 0xff3b30, roughness: 0.35, metalness: 0.1 }),
+    pinOrange3V3: new THREE.MeshStandardMaterial({ color: 0xff9500, roughness: 0.35, metalness: 0.1 }),
+    pinBlackGND: new THREE.MeshStandardMaterial({ color: 0x48484a, roughness: 0.45, metalness: 0.1 }),
+    pinYellowPWM: new THREE.MeshStandardMaterial({ color: 0xffcc00, roughness: 0.32, metalness: 0.1 }),
+    pinBlueUART: new THREE.MeshStandardMaterial({ color: 0x007aff, roughness: 0.35, metalness: 0.1 }),
+    pinGreenI2C: new THREE.MeshStandardMaterial({ color: 0x34c759, roughness: 0.35, metalness: 0.1 }),
+    pinPurpleCtrl: new THREE.MeshStandardMaterial({ color: 0xaf52de, roughness: 0.35, metalness: 0.1 }),
+    pinBrownVBAT: new THREE.MeshStandardMaterial({ color: 0xa2845e, roughness: 0.38, metalness: 0.1 })
+  };
+
+  const animatedParts = [];
+  const pickableMeshes = [];
+  const spinningRotors = [];
+  const printedHubVisuals = [];
+  const commercialFittingVisuals = [];
+
+  function registerPart(obj, basePos, explodeVec, stepGroup, layerKey, partKey) {
+    obj.position.copy(basePos);
+    obj.userData.partKey = partKey;
+    obj.userData.layerKey = layerKey;
+    obj.userData.stepGroup = stepGroup;
+
+    obj.traverse(function (child) {
+      if (child.isMesh) {
+        if (!child.userData.partKey) {
+          child.userData.partKey = partKey;
+        }
+        child.castShadow = true;
+        child.receiveShadow = true;
+        pickableMeshes.push(child);
+      }
+    });
+
+    cadWorld.add(obj);
+    animatedParts.push({
+      obj: obj,
+      basePos: basePos.clone(),
+      explodeVec: explodeVec.clone(),
+      stepGroup: stepGroup,
+      layerKey: layerKey,
+      partKey: partKey
+    });
+  }
+
+  // Helper: Create an Interactive Pin-to-Pin 3D Wire Mesh with Per-Wire Hover/Click Metadata
+  function createPinToPinWire(pointsList, radius, baseMaterial, partKey, wireMeta) {
+    const curve = new THREE.CatmullRomCurve3(pointsList);
+    const geo = new THREE.TubeGeometry(curve, 28, radius, 12, false);
+    const mat = baseMaterial.clone();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.partKey = partKey;
+    mesh.userData.wireMeta = wireMeta; // { title, group, colorLabel, endpoints, dimensions, coords, note, alt }
+    return mesh;
+  }
+
+  // --- 6. GEOMETRY BUILDERS (V4: 80x110x35mm HUB, 6x12mm OVAL PVC SLOTS & FULL PIN-TO-PIN STM32F411 + HC-05) ---
+
+  function createChamferedRectShape(L, W, C) {
+    const s = new THREE.Shape();
+    const hx = L / 2;
+    const hy = W / 2;
+    s.moveTo(hx - C, hy);
+    s.lineTo(hx, hy - C);
+    s.lineTo(hx, -hy + C);
+    s.lineTo(hx - C, -hy);
+    s.lineTo(-hx + C, -hy);
+    s.lineTo(-hx, -hy + C);
+    s.lineTo(-hx, hy - C);
+    s.lineTo(-hx + C, hy);
+    s.closePath();
+    return s;
+  }
+
+  function addCircleHole(shape, cx, cy, radius) {
+    const path = new THREE.Path();
+    path.absarc(cx, cy, radius, 0, Math.PI * 2, true);
+    shape.holes.push(path);
+  }
+
+  function addRectHole(shape, cx, cy, w, h) {
+    const path = new THREE.Path();
+    path.moveTo(cx - w / 2, cy - h / 2);
+    path.lineTo(cx - w / 2, cy + h / 2);
+    path.lineTo(cx + w / 2, cy + h / 2);
+    path.lineTo(cx + w / 2, cy - h / 2);
+    path.closePath();
+    shape.holes.push(path);
+  }
+
+  // 6.1. Build V4 Monoblock Center Hub (110 x 80 x 35.0mm)
+  function buildMonoblockCenterHubV4() {
+    const group = new THREE.Group();
+    const hubMat = MATS.hubMonoblock.clone();
+
+    const floorShape = createChamferedRectShape(GEOM.bodyLenX, GEOM.bodyWidY, 12.0);
+    [[47.0, 16.0], [47.0, -16.0], [-47.0, 16.0], [-47.0, -16.0], [-38.0, 18.0], [-38.0, -18.0]].forEach(function (pt) {
+      addCircleHole(floorShape, pt[0], pt[1], 1.60);
+    });
+    addRectHole(floorShape, 47.0, 0.0, 10.0, 8.0); // Optical window for nose VL53L0X laser
+
+    const floorMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(floorShape, { depth: 4.0, bevelEnabled: false }), hubMat);
+    floorMesh.position.z = -4.0;
+    group.add(floorMesh);
+
+    // 4 Corner M3 Lock Columns (rising full 35.0mm internal bay height)
+    [[47.0, 16.0], [47.0, -16.0], [-47.0, 16.0], [-47.0, -16.0]].forEach(function (pt) {
+      const postGeo = new THREE.CylinderGeometry(4.5, 4.5, GEOM.topPlateZ, 20);
+      postGeo.rotateX(Math.PI / 2);
+      const postMesh = new THREE.Mesh(postGeo, hubMat);
+      postMesh.position.set(pt[0], pt[1], GEOM.topPlateZ / 2);
+      group.add(postMesh);
+    });
+
+    // Side Walls with 4 Side Portals in Tier 1 (Z = 0..15mm) for ESC power cables & Tier-2 Shelf at Z = +15.0mm
+    [-1, 1].forEach(function (sy) {
+      const midPillar = new THREE.Mesh(new THREE.BoxGeometry(20.0, 3.6, GEOM.topPlateZ - 2.0), hubMat);
+      midPillar.position.set(0, sy * 38.0, (GEOM.topPlateZ - 2.0) / 2);
+      group.add(midPillar);
+
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(66.0, 3.6, 20.0), hubMat);
+      topBeam.position.set(0, sy * 38.0, 23.0);
+      group.add(topBeam);
+    });
+
+    // Central (0,0) Anti-Vibration MPU-6050 Pedestal Column (rising to Tier-2 level Z = +15.0mm)
+    const pedMesh = new THREE.Mesh(new THREE.BoxGeometry(22.0, 18.0, GEOM.tier1Height), hubMat);
+    pedMesh.position.set(0, 0, GEOM.tier1Height / 2);
+    group.add(pedMesh);
+
+    // 4 Integrated 45-Deg Tubular PVC Ø16.22mm Sockets (from r = 30.0 to 58.0mm)
+    const printedSockets = new THREE.Group();
+    const commSockets = new THREE.Group();
+    commSockets.visible = false;
+
+    [45, -45, 135, -135].forEach(function (angDeg) {
+      const rad = (angDeg * Math.PI) / 180;
+      const sGroup = new THREE.Group();
+      sGroup.rotation.z = rad;
+
+      const sockShape = new THREE.Shape();
+      sockShape.moveTo(-11.3, 0.0);
+      sockShape.lineTo(11.3, 0.0);
+      sockShape.lineTo(11.3, 22.5);
+      sockShape.lineTo(0.9, 22.5);
+      sockShape.absarc(0.0, 12.0, 8.11, Math.PI * 0.5 - 0.11, -Math.PI * 1.5 + 0.11, true);
+      sockShape.lineTo(-0.9, 22.5);
+      sockShape.lineTo(-11.3, 22.5);
+      sockShape.closePath();
+
+      const sockGeo = new THREE.ExtrudeGeometry(sockShape, { depth: 28.0, bevelEnabled: false, curveSegments: 28 });
+      const sockMesh = new THREE.Mesh(sockGeo, hubMat);
+      sockMesh.rotation.y = Math.PI / 2;
+      sockMesh.rotation.z = Math.PI / 2;
+      sockMesh.position.set(30.0, 0, 0);
+      sGroup.add(sockMesh);
+
+      // Single Horizontal M3 Cross-Bolt Boss at r = 44.0mm, Z = +12.0mm
+      const bossMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 26.0, 20), MATS.petgOrange.clone());
+      bossMesh.position.set(44.0, 0, 12.0);
+      sGroup.add(bossMesh);
+
+      printedSockets.add(sGroup);
+
+      // Commercial Hardware-Store PVC Tee/Elbow Alternative
+      const cGroup = new THREE.Group();
+      cGroup.rotation.z = rad;
+      const teeMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(10.4, 10.4, 28.0, 24).rotateZ(Math.PI / 2),
+        MATS.pvcFittingAlt.clone()
+      );
+      teeMesh.position.set(44.0, 0, 12.0);
+      cGroup.add(teeMesh);
+      commSockets.add(cGroup);
+    });
+
+    group.add(printedSockets);
+    group.add(commSockets);
+    printedHubVisuals.push(printedSockets);
+    commercialFittingVisuals.push(commSockets);
+
+    return group;
+  }
+
+  // 6.2. Build V4 Snap-Fit Top Plate (110 x 80 x 3.0mm at Z = +35.0mm)
+  function buildSnapFitTopPlateV4() {
+    const group = new THREE.Group();
+    const topMat = MATS.topPlateSnap.clone();
+
+    const shape = createChamferedRectShape(GEOM.bodyLenX, GEOM.bodyWidY, 12.0);
+    [[47.0, 16.0], [47.0, -16.0], [-47.0, 16.0], [-47.0, -16.0]].forEach(function (pt) {
+      addCircleHole(shape, pt[0], pt[1], 1.60);
+    });
+    addRectHole(shape, -3.0, 17.0, 46.0, 14.0);
+    addRectHole(shape, 15.0, -18.0, 38.0, 14.0);
+    addRectHole(shape, 0.0, 0.0, 14.0, 10.0);
+
+    group.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: GEOM.topPlateThick, bevelEnabled: false }), topMat));
+
+    [-22.0, 22.0].forEach(function (lx) {
+      [-38.0, 38.0].forEach(function (ly) {
+        const prongMesh = new THREE.Mesh(new THREE.BoxGeometry(7.5, 2.4, 6.5), MATS.petgOrange.clone());
+        prongMesh.position.set(lx, ly, -2.5);
+        group.add(prongMesh);
+
+        const barbMesh = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.8, 1.8), MATS.petgOrange.clone());
+        barbMesh.position.set(lx, ly * 0.96, -5.2);
+        group.add(barbMesh);
+      });
+    });
+
+    return group;
+  }
+
+  // 6.3. Build Tier-1 Power Bay (15mm tall): PDB 38x38mm + Low-ESR Capacitor (1000uF 35V, Ø10x20mm) + VBAT Divider + XT60
+  function buildTier1PowerAndCapacitorV4() {
+    const group = new THREE.Group();
+
+    // 1. Power Distribution Board (PDB 38 x 38 x 2.0mm at X = -5.0, Y = 0, Z = +1.5mm)
+    const pdbMesh = new THREE.Mesh(new THREE.BoxGeometry(38.0, 38.0, 2.0), MATS.pdbBoardRed.clone());
+    pdbMesh.position.set(-5.0, 0, 1.5);
+    group.add(pdbMesh);
+
+    [-20.0, 10.0].forEach(function (px) {
+      [-15.0, -10.0, 10.0, 15.0].forEach(function (py) {
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.0, 0.4), MATS.goldBullet);
+        pad.position.set(px, py, 2.6);
+        group.add(pad);
+      });
+    });
+
+    // 2. Low-ESR Electrolytic Capacitor (1000uF 35V, cylinder Ø10.0 x 20.0mm) in 3D-Printed Cradle at (-30.0, +14.0, +6.5mm)
+    const capCradle = new THREE.Mesh(
+      new THREE.CylinderGeometry(6.4, 6.4, 15.0, 24, 1, false, Math.PI * 0.4, Math.PI * 1.2).rotateZ(Math.PI / 2),
+      MATS.petgOrange.clone()
+    );
+    capCradle.position.set(-30.0, 14.0, 5.5);
+    group.add(capCradle);
+
+    const capBody = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 20.0, 28).rotateZ(Math.PI / 2), MATS.lowEsrCapBody.clone());
+    capBody.position.set(-30.0, 14.0, 6.8);
+    group.add(capBody);
+
+    const stripeMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.06, 5.06, 19.6, 28, 1, true, -0.45, 0.9).rotateZ(Math.PI / 2),
+      MATS.lowEsrCapStripe
+    );
+    stripeMesh.position.set(-30.0, 14.0, 6.8);
+    group.add(stripeMesh);
+
+    const ventMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 20.2, 24).rotateZ(Math.PI / 2), MATS.rfShieldSilver);
+    ventMesh.position.set(-30.0, 14.0, 6.8);
+    group.add(ventMesh);
+
+    // Capacitor leads soldered onto PDB main busbar
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-20.0, 12.5, 6.8),
+      new THREE.Vector3(-17.0, 9.5, 4.2),
+      new THREE.Vector3(-16.0, 5.5, 2.5)
+    ], 0.65, MATS.pinRed5V, "power_cap_wiring", {
+      title: "CAP_POS: Tụ Low-ESR 1000µF 35V (+) → PDB +VBAT Busbar",
+      group: "Lọc Nguồn Động Lực Tầng 1",
+      colorLabel: "Đỏ (#ff3b30) — Chân Dương (+) Tụ Low-ESR",
+      endpoints: "Low-ESR 1000µF [+] → PDB [+VBAT 14.8V]",
+      dimensions: "Tụ trụ Ø10.0 × 20.0 mm đặt trong khay giữ cạnh PDB (-30, +14, +6.8) mm",
+      coords: "Hàn trực tiếp vào gốc đường nguồn tổng XT60 trên mạch PDB Tầng 1",
+      note: "Dập tắt xung gai điện áp ngược (voltage spikes) sinh ra khi 4 ESC 30A chuyển mạch dòng lớn.",
+      alt: "Bảo vệ mạch ổn áp +5V BEC và vi điều khiển STM32F411 khỏi sụt áp/nhiễu cao tần."
+    }));
+
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-20.0, 15.5, 6.8),
+      new THREE.Vector3(-17.0, 13.5, 4.2),
+      new THREE.Vector3(-16.0, 10.5, 2.5)
+    ], 0.65, MATS.pinBlackGND, "power_cap_wiring", {
+      title: "CAP_GND: Tụ Low-ESR 1000µF 35V (-) → PDB GND Busbar",
+      group: "Lọc Nguồn Động Lực Tầng 1",
+      colorLabel: "Đen (#48484a) — Chân Âm (-) Tụ Low-ESR (Phía sọc bạc)",
+      endpoints: "Low-ESR 1000µF [-] → PDB [GND]",
+      dimensions: "Tụ hóa Low-ESR 1000µF 35V (Ø10.0 × 20.0 mm)",
+      coords: "Chân âm tụ (phía có vạch sọc bạc) hàn vào thanh cái GND của mạch PDB",
+      note: "Chú ý phân cực khi hàn: Cực âm có dải sọc bạc phải hàn đúng vào pad GND (-), tuyệt đối không hàn ngược cực!",
+      alt: "Giảm trở kháng nguồn nội bộ (ESR < 0.03Ω) cho toàn bộ 4 ESC 30A."
+    }));
+
+    // 3. Main 12AWG Power Bus Cables from PDB + Low-ESR Cap to Rear Male XT60 Socket (X = -53.0mm)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-16.0, 4.5, 2.8),
+      new THREE.Vector3(-35.0, 4.2, 4.5),
+      new THREE.Vector3(-49.0, 3.8, 5.5)
+    ], 1.8, MATS.pinRed5V, "power_cap_wiring", {
+      title: "MAIN_VBAT_POS: PDB + Tụ Low-ESR → Giắc Đực XT60 (+)",
+      group: "Đường Nguồn Động Lực 12AWG (4S 14.8V)",
+      colorLabel: "Đỏ (#ff3b30) — Dây Silicone 12AWG Chịu Dòng 80A",
+      endpoints: "PDB [+VBAT] → Giắc Đực XT60 Đuôi [+]",
+      dimensions: "Dây nguồn tổng 12AWG chạy dọc sàn Tầng 1 (cao 15mm)",
+      coords: "Từ thanh cái PDB (-16, +4.5, +2.8) mm → Hốc XT60 đuôi khung (-53, +3.8, +5.5) mm",
+      note: "Dẫn toàn bộ dòng tổng (lên tới 60–80A khi full ga 4 cánh 8-inch) từ Pin LiPo 4S qua XT60 vào PDB.",
+      alt: "Đầu giắc XT60 được kẹp cố định ở đuôi Hub giúp cắm/rút pin an toàn, không bao giờ văng dây vào cánh quạt."
+    }));
+
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-16.0, -4.5, 2.8),
+      new THREE.Vector3(-35.0, -4.2, 4.5),
+      new THREE.Vector3(-49.0, -3.8, 5.5)
+    ], 1.8, MATS.pinBlackGND, "power_cap_wiring", {
+      title: "MAIN_VBAT_GND: PDB + Tụ Low-ESR → Giắc Đực XT60 (-)",
+      group: "Đường Nguồn Động Lực 12AWG (GND)",
+      colorLabel: "Đen (#48484a) — Dây Silicone 12AWG Mass Tổng",
+      endpoints: "PDB [GND] → Giắc Đực XT60 Đuôi [-]",
+      dimensions: "Dây mass tổng 12AWG chạy song song dây dương ra đuôi khung",
+      coords: "Từ thanh cái PDB (-16, -4.5, +2.8) mm → Hốc XT60 đuôi khung (-53, -3.8, +5.5) mm",
+      note: "Điểm chuẩn Mass động lực (Power Ground) liên kết với Mass tín hiệu (Signal Ground) của STM32 tại 1 điểm sao (Star Ground).",
+      alt: "Tránh vòng lặp mass (ground loop) gây nhiễu cảm biến IMU."
+    }));
+
+    // Rear Male XT60 Socket mounted in Hub Dock at (-53.0, 0.0, +5.5mm)
+    const xtMale = new THREE.Mesh(new THREE.BoxGeometry(14.5, 16.0, 8.5), MATS.xt60Yellow.clone());
+    xtMale.position.set(-52.5, 0, 5.5);
+    group.add(xtMale);
+
+    return group;
+  }
+
+  // 6.4. Build Closed-Loop Female XT60 & 12AWG Battery Cables connecting Rear XT60 to Under-Belly 4S LiPo
+  function buildBatteryXt60ClosedLoopV4() {
+    const group = new THREE.Group();
+
+    const xtFemale = new THREE.Mesh(new THREE.BoxGeometry(14.0, 15.6, 8.2), MATS.xt60Yellow.clone());
+    xtFemale.position.set(-60.5, 0, 5.5);
+    group.add(xtFemale);
+
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-66.0, 3.8, 5.5),
+      new THREE.Vector3(-76.0, 4.2, -4.0),
+      new THREE.Vector3(-70.0, 4.2, -18.0),
+      new THREE.Vector3(-52.0, 3.6, -22.0)
+    ], 1.85, MATS.pinRed5V, "power_cap_wiring", {
+      title: "LIPO_POS_12AWG: Cực Dương (+) Pin LiPo 4S → Giắc Cái XT60 (+)",
+      group: "Nguồn Pin LiPo 4S 14.8V (2200mAh 45C)",
+      colorLabel: "Đỏ (#ff3b30) — Dây Nguồn Chính Pin LiPo 12AWG",
+      endpoints: "Pin LiPo 4S [+] → Giắc Cái XT60 [+] ↔ Giắc Đực XT60 Đuôi",
+      dimensions: "Uốn vòng chữ C gọn gàng sau đuôi khung từ Z = -22mm lên Z = +5.5mm",
+      coords: "Kết nối hoàn chỉnh 100% ở trạng thái 0% lắp ráp từ bụng pin lên hốc XT60 đuôi khung",
+      note: "Chiều dài dây pin vừa đủ ôm sát đuôi khung, không bị trùng hay văng ra phía cánh quạt M1/M3.",
+      alt: "Khi kéo thanh trượt Exploded View, giắc cái XT60 tách rời khỏi giắc đực XT60 cùng với viên pin LiPo."
+    }));
+
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-66.0, -3.8, 5.5),
+      new THREE.Vector3(-76.0, -4.2, -4.0),
+      new THREE.Vector3(-70.0, -4.2, -18.0),
+      new THREE.Vector3(-52.0, -3.6, -22.0)
+    ], 1.85, MATS.pinBlackGND, "power_cap_wiring", {
+      title: "LIPO_GND_12AWG: Cực Âm (-) Pin LiPo 4S → Giắc Cái XT60 (-)",
+      group: "Nguồn Pin LiPo 4S 14.8V (GND)",
+      colorLabel: "Đen (#48484a) — Dây Mass Pin LiPo 12AWG",
+      endpoints: "Pin LiPo 4S [-] → Giắc Cái XT60 [-] ↔ Giắc Đực XT60 Đuôi",
+      dimensions: "Dây Silicone 12AWG mềm chịu nhiệt 200°C",
+      coords: "Từ cực âm Pin LiPo dưới bụng (-52, -3.6, -22) mm → Giắc XT60 đuôi (-66, -3.8, +5.5) mm",
+      note: "Khép kín mạch nguồn động lực 4S cho toàn bộ 4 ESC 30A và cầu chia áp VBAT.",
+      alt: "Rút giắc XT60 này ngay sau khi hạ cánh để ngắt hoàn toàn điện áp khỏi khung."
+    }));
+
+    return group;
+  }
+
+  // 6.5. Build Tier-2 Control Boards (STM32F411 BlackPill + 4-Pin SWD, HC-05 V3.0, MPU-6050 at 0,0, Nose VL53L0X)
+  function buildControlBoardsAndSensorsV4() {
+    const group = new THREE.Group();
+
+    // 1. Tier-2 Snap-Fit Tray (94 x 70 x 2.4mm at Z = +15.0mm)
+    const trayShape = createChamferedRectShape(94.0, 70.0, 5.0);
+    addRectHole(trayShape, 0, 0, 25.0, 14.0);
+    addRectHole(trayShape, -4.0, 17.0, 42.0, 14.0);
+    addRectHole(trayShape, 16.0, -18.0, 30.0, 12.0);
+    const trayMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(trayShape, { depth: 2.4, bevelEnabled: false }), MATS.petgOrange.clone());
+    trayMesh.position.z = GEOM.tier1Height;
+    trayMesh.userData.partKey = "monoblock_hub";
+    group.add(trayMesh);
+
+    // 2. STM32F411CEU6 BlackPill Board at (-4.0, +17.0, +18.2mm) with Rear 4-Pin SWD Header (GND, SCK, DIO, 3V3)
+    const stmGroup = new THREE.Group();
+    stmGroup.position.set(-4.0, 17.0, 18.2);
+
+    const stmPcb = new THREE.Mesh(new THREE.BoxGeometry(52.8, 20.8, 1.6), MATS.stm32BlackPill.clone());
+    stmPcb.userData.partKey = "stm32_swd_board";
+    stmGroup.add(stmPcb);
+
+    const stmChip = new THREE.Mesh(new THREE.BoxGeometry(7.2, 7.2, 1.4), MATS.motorBody.clone());
+    stmChip.position.set(2.0, 0, 1.4);
+    stmChip.rotation.z = Math.PI / 4;
+    stmChip.userData.partKey = "stm32_swd_board";
+    stmGroup.add(stmChip);
+
+    // 2x20 Pin Header Rows along Left/Right edges of STM32 BlackPill
+    [-8.5, 8.5].forEach(function (hy) {
+      const hdr = new THREE.Mesh(new THREE.BoxGeometry(46.0, 2.2, 2.4), MATS.goldBullet);
+      hdr.position.set(1.0, hy, 1.5);
+      hdr.userData.partKey = "stm32_swd_board";
+      stmGroup.add(hdr);
+    });
+
+    // Rear 4-Pin SWD Header (GND, SCK, DIO, 3V3) pointing horizontally/upward into the 22mm open rear bay!
+    const swdBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 10.2, 2.6), MATS.hc05BlueBoard.clone());
+    swdBase.position.set(-25.2, 0, 2.0);
+    swdBase.userData.partKey = "stm32_swd_board";
+    stmGroup.add(swdBase);
+
+    [-3.8, -1.27, 1.27, 3.8].forEach(function (sy) {
+      const swdPin = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 6.5, 10).rotateZ(Math.PI / 2), MATS.goldBullet);
+      swdPin.position.set(-28.0, sy, 2.0);
+      swdPin.userData.partKey = "stm32_swd_board";
+      stmGroup.add(swdPin);
+    });
+
+    [-22.0, 22.0].forEach(function (cx) {
+      [-11.2, 11.2].forEach(function (cy) {
+        const clip = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.2, 4.5), MATS.petgOrange.clone());
+        clip.position.set(cx, cy, 0.8);
+        clip.userData.partKey = "stm32_swd_board";
+        stmGroup.add(clip);
+      });
+    });
+    group.add(stmGroup);
+
+    // 3. HC-05 V3.0 Bluetooth Module (6 Pins: STATE, RXD, TXD, GND, VCC, EN) at (+16.0, -18.0, +18.2mm)
+    // Antenna pointing straight toward Front Nose (+X = +34.5mm)
+    const hcGroup = new THREE.Group();
+    hcGroup.position.set(16.0, -18.0, 18.2);
+
+    const hcCarrier = new THREE.Mesh(new THREE.BoxGeometry(37.0, 16.0, 1.6), MATS.hc05BlueBoard.clone());
+    hcCarrier.userData.partKey = "hc05_bt_board";
+    hcGroup.add(hcCarrier);
+
+    const hcSub = new THREE.Mesh(new THREE.BoxGeometry(27.0, 13.0, 1.8), MATS.hc05GreenSub.clone());
+    hcSub.position.set(3.5, 0, 1.5);
+    hcSub.userData.partKey = "hc05_bt_board";
+    hcGroup.add(hcSub);
+
+    // Forward-Facing Gold Meander Antenna at +X Nose of HC-05
+    const hcAnt = new THREE.Mesh(new THREE.BoxGeometry(5.5, 11.0, 0.5), MATS.goldBullet);
+    hcAnt.position.set(15.2, 0, 2.5);
+    hcAnt.userData.partKey = "hc05_bt_board";
+    hcGroup.add(hcAnt);
+
+    // 6-Pin Male Header at rear (-X) of HC-05: [STATE, RXD, TXD, GND, VCC, EN(NC)]
+    [-6.35, -3.81, -1.27, 1.27, 3.81, 6.35].forEach(function (py, idx) {
+      const pMat = idx === 5 ? MATS.motorAccentRed : MATS.goldBullet; // Pin 6 (EN) highlighted as NC
+      const pinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 4.5, 10).rotateX(Math.PI / 2), pMat);
+      pinMesh.position.set(-16.5, py, 2.4);
+      pinMesh.userData.partKey = "hc05_bt_board";
+      hcGroup.add(pinMesh);
+    });
+
+    [-14.5, 14.5].forEach(function (cx) {
+      [-8.8, 8.8].forEach(function (cy) {
+        const clip = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 4.4), MATS.petgOrange.clone());
+        clip.position.set(cx, cy, 0.8);
+        clip.userData.partKey = "hc05_bt_board";
+        hcGroup.add(clip);
+      });
+    });
+    group.add(hcGroup);
+
+    // 4. Central (0,0) Anti-Vibration Foam Pad & MPU-6050 IMU Sensor (Bus I2C1 0x68) at (0, 0, +18.2mm)
+    const foamMesh = new THREE.Mesh(new THREE.BoxGeometry(20.0, 16.0, 2.6), MATS.dampingFoam.clone());
+    foamMesh.position.set(0, 0, 16.3);
+    foamMesh.userData.partKey = "sensors_imu_tof";
+    group.add(foamMesh);
+
+    const imuMesh = new THREE.Mesh(new THREE.BoxGeometry(21.0, 16.0, 1.6), MATS.imuPurple.clone());
+    imuMesh.position.set(0, 0, 18.4);
+    imuMesh.userData.partKey = "sensors_imu_tof";
+    group.add(imuMesh);
+
+    const imuIc = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.2, 1.1), MATS.stm32BlackPill.clone());
+    imuIc.position.set(0, 0, 19.6);
+    imuIc.userData.partKey = "sensors_imu_tof";
+    group.add(imuIc);
+
+    // 5. Nose Under-Belly VL53L0X Laser ToF Sensor (Bus I2C2 0x29) at (+47.0, 0, -4.8mm)
+    const tofHousing = new THREE.Mesh(new THREE.BoxGeometry(15.0, 22.0, 3.2), MATS.petgOrange.clone());
+    tofHousing.position.set(47.0, 0, -4.2);
+    tofHousing.userData.partKey = "sensors_imu_tof";
+    group.add(tofHousing);
+
+    const tofPcb = new THREE.Mesh(new THREE.BoxGeometry(13.0, 18.0, 1.8), MATS.imuPurple.clone());
+    tofPcb.position.set(47.0, 0, -5.2);
+    tofPcb.userData.partKey = "sensors_imu_tof";
+    group.add(tofPcb);
+
+    const coneHeight = 62.0;
+    const coneMesh = new THREE.Mesh(new THREE.ConeGeometry(8.5, coneHeight, 24, 1, true).rotateX(Math.PI / 2), MATS.laserConeMat);
+    coneMesh.position.set(47.0, 0, -6.0 - coneHeight / 2);
+    coneMesh.userData.partKey = "sensors_imu_tof";
+    group.add(coneMesh);
+
+    return group;
+  }
+
+  // --- 6.6. PART 2: BUILD 100% PIN-TO-PIN 3D WIRING GROUPS (HOVERABLE & CLICKABLE PER WIRE) ---
+
+  // Group A: 4x PWM ESC (Yellow #ffcc00 -> PA6, PA7, PB0, PB1) + BEC +5V ONLY from M1 (Red #ff3b30)
+  //          + M2, M3, M4 Insulated NC Stubs + Common GND (Black #48484a -> G)
+  function buildPinToPinPwmAndBecWires() {
+    const group = new THREE.Group();
+
+    // 1. PWM_M1: ESC M1 (Rear-Right, -X, -Y) -> STM32 PA6
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-42.0, -42.0, -2.0),
+      new THREE.Vector3(-25.0, -35.0, 8.0),
+      new THREE.Vector3(-20.0, -8.0, 16.5),
+      new THREE.Vector3(-12.0, 8.5, 21.5)
+    ], 0.72, MATS.pinYellowPWM, "wire_pwm_esc", {
+      title: "PWM_M1: ESC M1 (Sau-Phải CCW) SIG → STM32 PA6 (TIM3_CH1)",
+      group: "Nhóm Dây 4× PWM ESC (Màu Vàng #ffcc00)",
+      colorLabel: "Vàng (#ffcc00) — Tín hiệu xung điều tốc Motor 1",
+      endpoints: "ESC M1 [PWM SIG] → STM32F411 [PA6 / TIM3_CH1]",
+      dimensions: "Tần số 400Hz PWM / Oneshot125 | Đi gọn qua rãnh hông phải-sau lên Tầng 2",
+      coords: "Từ ESC M1 (-42, -42, -2) mm → Rãnh hông (-25, -35, +8) mm → Chân PA6 (-12, +8.5, +21.5) mm",
+      note: "Điều khiển tốc độ động cơ M1 (Sau-Phải, quay ngược chiều kim đồng hồ CCW ↺).",
+      alt: "Chân PA6 nằm trên hàng chân sườn trong của STM32F411 BlackPill."
+    }));
+
+    // 2. PWM_M2: ESC M2 (Front-Right, +X, -Y) -> STM32 PA7
+    group.add(createPinToPinWire([
+      new THREE.Vector3(42.0, -42.0, -2.0),
+      new THREE.Vector3(24.0, -35.0, 8.0),
+      new THREE.Vector3(12.0, -8.0, 16.5),
+      new THREE.Vector3(-9.0, 8.5, 21.5)
+    ], 0.72, MATS.pinYellowPWM, "wire_pwm_esc", {
+      title: "PWM_M2: ESC M2 (Trước-Phải CW) SIG → STM32 PA7 (TIM3_CH2)",
+      group: "Nhóm Dây 4× PWM ESC (Màu Vàng #ffcc00)",
+      colorLabel: "Vàng (#ffcc00) — Tín hiệu xung điều tốc Motor 2",
+      endpoints: "ESC M2 [PWM SIG] → STM32F411 [PA7 / TIM3_CH2]",
+      dimensions: "Tần số 400Hz PWM / Oneshot125 | Đi qua rãnh hông phải-trước lên Tầng 2",
+      coords: "Từ ESC M2 (+42, -42, -2) mm → Rãnh hông (+24, -35, +8) mm → Chân PA7 (-9, +8.5, +21.5) mm",
+      note: "Điều khiển tốc độ động cơ M2 (Trước-Phải, quay thuận chiều kim đồng hồ CW ↻).",
+      alt: "Chân PA7 nằm sát cạnh chân PA6 trên bộ định thời TIM3."
+    }));
+
+    // 3. PWM_M3: ESC M3 (Rear-Left, -X, +Y) -> STM32 PB0
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-42.0, 42.0, -2.0),
+      new THREE.Vector3(-25.0, 35.0, 8.0),
+      new THREE.Vector3(-16.0, 28.0, 18.0),
+      new THREE.Vector3(-6.0, 8.5, 21.5)
+    ], 0.72, MATS.pinYellowPWM, "wire_pwm_esc", {
+      title: "PWM_M3: ESC M3 (Sau-Trái CW) SIG → STM32 PB0 (TIM3_CH3)",
+      group: "Nhóm Dây 4× PWM ESC (Màu Vàng #ffcc00)",
+      colorLabel: "Vàng (#ffcc00) — Tín hiệu xung điều tốc Motor 3",
+      endpoints: "ESC M3 [PWM SIG] → STM32F411 [PB0 / TIM3_CH3]",
+      dimensions: "Tần số 400Hz PWM / Oneshot125 | Đi qua rãnh hông trái-sau lên Tầng 2",
+      coords: "Từ ESC M3 (-42, +42, -2) mm → Rãnh hông (-25, +35, +8) mm → Chân PB0 (-6, +8.5, +21.5) mm",
+      note: "Điều khiển tốc độ động cơ M3 (Sau-Trái, quay thuận chiều kim đồng hồ CW ↻).",
+      alt: "Chân PB0 nằm ngay kế tiếp chân PA7 trên hàng Header của BlackPill."
+    }));
+
+    // 4. PWM_M4: ESC M4 (Front-Left, +X, +Y) -> STM32 PB1
+    group.add(createPinToPinWire([
+      new THREE.Vector3(42.0, 42.0, -2.0),
+      new THREE.Vector3(24.0, 35.0, 8.0),
+      new THREE.Vector3(14.0, 28.0, 18.0),
+      new THREE.Vector3(-3.0, 8.5, 21.5)
+    ], 0.72, MATS.pinYellowPWM, "wire_pwm_esc", {
+      title: "PWM_M4: ESC M4 (Trước-Trái CCW) SIG → STM32 PB1 (TIM3_CH4)",
+      group: "Nhóm Dây 4× PWM ESC (Màu Vàng #ffcc00)",
+      colorLabel: "Vàng (#ffcc00) — Tín hiệu xung điều tốc Motor 4",
+      endpoints: "ESC M4 [PWM SIG] → STM32F411 [PB1 / TIM3_CH4]",
+      dimensions: "Tần số 400Hz PWM / Oneshot125 | Đi qua rãnh hông trái-trước lên Tầng 2",
+      coords: "Từ ESC M4 (+42, +42, -2) mm → Rãnh hông (+24, +35, +8) mm → Chân PB1 (-3, +8.5, +21.5) mm",
+      note: "Điều khiển tốc độ động cơ M4 (Trước-Trái, quay ngược chiều kim đồng hồ CCW ↺).",
+      alt: "4 chân PA6, PA7, PB0, PB1 nằm liền kề nhau tạo thành cụm 4 chân cắm Servo/ESC cực gọn."
+    }));
+
+    // 5. BEC_5V_M1 (Red #ff3b30): ONLY from ESC M1 -> STM32 5V & HC-05 VCC!
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-43.5, -40.5, -2.0),
+      new THREE.Vector3(-26.0, -33.0, 8.0),
+      new THREE.Vector3(-22.0, -10.0, 16.5),
+      new THREE.Vector3(-22.0, 8.5, 21.5)
+    ], 0.8, MATS.pinRed5V, "wire_bec_5v", {
+      title: "BEC_5V_M1: ESC M1 (+5V BEC) → STM32 Chân 5V (Nguồn BEC Duy Nhất)",
+      group: "Nhóm Nguồn +5V BEC (Màu Đỏ #ff3b30)",
+      colorLabel: "Đỏ (#ff3b30) — Nguồn +5V BEC Duy Nhất từ ESC M1",
+      endpoints: "ESC M1 [BEC +5V] → STM32F411 [5V] & Nhánh sang HC-05 [VCC]",
+      dimensions: "Cấp nguồn +5V / 2A ổn áp cho STM32 BlackPill và module Bluetooth HC-05",
+      coords: "Từ ESC M1 (-43.5, -40.5, -2) mm → Chân 5V của STM32 (-22, +8.5, +21.5) mm",
+      note: "QUY TẮC SỐNG CÒN: Chỉ nối dây đỏ +5V BEC từ DUY NHẤT ESC M1 vào chân 5V của STM32 và VCC của HC-05!",
+      alt: "3 dây đỏ +5V BEC của ESC M2, M3, M4 đã được rút ra và bọc gen co cách điện (NC) để chống xung đột 4 nguồn ổn áp."
+    }));
+
+    // 6. ESC M2, M3, M4 Red BEC Wires drawn as Pulled & Heat-Shrink Insulated Stubs (× NC)!
+    [
+      { label: "M2 (Trước-Phải)", p0: [43.5, -40.5, -2.0], p1: [27.0, -33.0, 7.5] },
+      { label: "M3 (Sau-Trái)", p0: [-43.5, 40.5, -2.0], p1: [-27.0, 33.0, 7.5] },
+      { label: "M4 (Trước-Trái)", p0: [43.5, 40.5, -2.0], p1: [27.0, 33.0, 7.5] }
+    ].forEach(function (nc) {
+      const stubWire = createPinToPinWire([
+        new THREE.Vector3(nc.p0[0], nc.p0[1], nc.p0[2]),
+        new THREE.Vector3(nc.p1[0], nc.p1[1], nc.p1[2])
+      ], 0.72, MATS.pinRed5V, "wire_bec_5v", {
+        title: "BEC_5V_NC (" + nc.label + "): Dây Đỏ +5V BEC Đã Rút & Bọc Gen Co Cách Điện (× NC)",
+        group: "Bảo Vệ Chống Xung Đột Nguồn BEC (Not Connected)",
+        colorLabel: "Đỏ (#ff3b30) + Đầu Bọc Gen Co Nhiệt Đen Cách Điện (× NC)",
+        endpoints: "ESC " + nc.label + " [+5V BEC] → Bọc Gen Co Cách Điện (× NC - Không Nối)",
+        dimensions: "Đầu dây rút khỏi vỏ nhựa Dupont, gập lại và bọc ống gen co nhiệt Ø2.5mm dài 8mm",
+        coords: "Dừng tại cửa rãnh hông Tầng 1 (" + nc.p1[0] + ", " + nc.p1[1] + ", +7.5) mm",
+        note: "Dây đỏ +5V BEC của ESC " + nc.label + " BẮT BUỘC để hở (NC) và bọc co nhiệt vì hệ thống đã nhận nguồn +5V BEC từ ESC M1.",
+        alt: "Nếu cần dự phòng khi hỏng BEC M1, bạn chỉ việc tháo gen co ở dây này ra để cắm thay thế."
+      });
+      group.add(stubWire);
+
+      // Heat-shrink insulation cap at the end of the NC red wire
+      const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 4.5, 12), MATS.pinBlackGND.clone());
+      capMesh.position.set(nc.p1[0], nc.p1[1], nc.p1[2]);
+      capMesh.userData.partKey = "wire_bec_5v";
+      capMesh.userData.wireMeta = stubWire.userData.wireMeta;
+      group.add(capMesh);
+    });
+
+    // 7. Common Signal GND from 4 ESCs -> STM32 Pin G (Black #48484a)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-40.5, -43.5, -2.0),
+      new THREE.Vector3(-24.0, -34.0, 7.5),
+      new THREE.Vector3(-24.0, -10.0, 16.2),
+      new THREE.Vector3(-24.5, 8.5, 21.5)
+    ], 0.72, MATS.pinBlackGND, "wire_pwm_esc", {
+      title: "ESC_GND_COMMON: Mass Tín Hiệu 4× ESC (M1..M4) → STM32 Chân G (GND)",
+      group: "Nhóm Mass Chung GND (Màu Đen #48484a)",
+      colorLabel: "Đen (#48484a) — Mass tham chiếu xung PWM 4 ESC",
+      endpoints: "4× ESC (M1..M4) [Signal GND] → STM32F411 [G / GND]",
+      dimensions: "Gom chung mức 0V tham chiếu cho cả 4 kênh xung PWM (PA6, PA7, PB0, PB1)",
+      coords: "Về chân G (-24.5, +8.5, +21.5) mm trên hàng chân STM32F411 BlackPill",
+      note: "Luôn nối chung dây GND tín hiệu của cả 4 ESC về chân G của STM32 để xung PWM không bị trôi mức logic.",
+      alt: "Đấu nối chắc chắn để tránh hiện tượng motor tự giật khi nhiễu mass."
+    }));
+
+    return group;
+  }
+
+  // Group B: VBAT Voltage Divider (10kΩ / 1kΩ + C1 100nF) at Tier 1 -> Brown (#a2845e) Wire to STM32 PA4
+  function buildPinToPinVbatDividerAndWires() {
+    const group = new THREE.Group();
+
+    // Small VBAT Divider PCB (14 x 11 x 1.6mm at X = -18.0, Y = -16.0, Z = +3.0mm)
+    const vbatPcb = new THREE.Mesh(new THREE.BoxGeometry(14.0, 11.0, 1.6), MATS.vbatBoardGreen.clone());
+    vbatPcb.position.set(-18.0, -16.0, 3.0);
+    vbatPcb.userData.partKey = "wire_vbat_pa4";
+    group.add(vbatPcb);
+
+    // R1 (10kΩ), R2 (1kΩ) & Ceramic Capacitor C1 (100nF) on VBAT board
+    const r1Mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 4.5, 12).rotateZ(Math.PI / 2), MATS.resistorBlue.clone());
+    r1Mesh.position.set(-18.0, -13.5, 4.4);
+    r1Mesh.userData.partKey = "wire_vbat_pa4";
+    group.add(r1Mesh);
+
+    const r2Mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 4.5, 12).rotateZ(Math.PI / 2), MATS.resistorBlue.clone());
+    r2Mesh.position.set(-18.0, -16.2, 4.4);
+    r2Mesh.userData.partKey = "wire_vbat_pa4";
+    group.add(r2Mesh);
+
+    const c1Mesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 2.2), MATS.xt60Yellow);
+    c1Mesh.position.set(-18.0, -18.8, 4.4);
+    c1Mesh.userData.partKey = "wire_vbat_pa4";
+    group.add(c1Mesh);
+
+    // 1. Brown Wire (#a2845e): VBAT Divider OUT -> STM32 PA4 (ADC1_IN4)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-18.0, -16.0, 4.8),
+      new THREE.Vector3(-18.0, -8.5, 12.0),
+      new THREE.Vector3(-16.5, 3.0, 17.5),
+      new THREE.Vector3(-16.0, 8.5, 21.5)
+    ], 0.78, MATS.pinBrownVBAT, "wire_vbat_pa4", {
+      title: "VBAT_ADC: Cầu Chia Áp VBAT OUT (10kΩ/1kΩ + C1 100nF) → STM32 PA4 (ADC1_IN4)",
+      group: "Nhóm Đo Áp Pin VBAT (Màu Nâu #a2845e)",
+      colorLabel: "Nâu (#a2845e) — Tín hiệu Analog VBAT đã chia 1/11",
+      endpoints: "Cầu chia áp VBAT [OUT] → STM32F411 [PA4 / ADC1_IN4]",
+      dimensions: "R1 = 10kΩ, R2 = 1kΩ (Chia 1/11) + Tụ lọc C1 = 100nF | V_PA4 = 1.527V tại 16.8V (4S đầy)",
+      coords: "Từ mạch VBAT Tầng 1 (-18, -16, +4.8) mm → Đi thẳng lên chân PA4 (-16, +8.5, +21.5) mm ở Tầng 2",
+      note: "Giúp STM32F411 đo chính xác điện áp pin LiPo theo thời gian thực để bù ga động cơ và báo động pin yếu qua HC-05.",
+      alt: "Tụ C1 = 100nF lọc sạch nhiễu xung PWM cao tần trước khi vào chân ADC PA4."
+    }));
+
+    // 2. Red Input Wire from PDB +VBAT -> R1 (10kΩ)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-12.0, -10.0, 2.8),
+      new THREE.Vector3(-15.0, -13.5, 4.2)
+    ], 0.68, MATS.pinRed5V, "wire_vbat_pa4", {
+      title: "VBAT_IN_POS: PDB (+VBAT 14.8V–16.8V) → Đầu Vào Điện Trở Trên R1 (10kΩ)",
+      group: "Nhóm Đo Áp Pin VBAT (Đầu vào +VBAT)",
+      colorLabel: "Đỏ (#ff3b30) — Điện áp dương pin LiPo trước khi chia áp",
+      endpoints: "PDB [+VBAT] → Mạch VBAT [R1 10kΩ IN]",
+      dimensions: "Lấy mẫu điện áp pin trực tiếp từ thanh cái dương của PDB Tầng 1",
+      coords: "Từ pad +VBAT của PDB (-12, -10, +2.8) mm → Đầu vào R1 (-15, -13.5, +4.2) mm",
+      note: "Dòng tiêu thụ qua cầu trở 10kΩ + 1kΩ chỉ ~1.5mA, hoàn toàn không gây hao pin.",
+      alt: "Phải đi qua điện trở R1 = 10kΩ trước khi lên chân PA4 (tuyệt đối không nối thẳng +16.8V lên chân STM32!)."
+    }));
+
+    // 3. Black GND Wire from R2 (1kΩ) & C1 (100nF) -> STM32 G (GND)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-21.0, -17.5, 4.2),
+      new THREE.Vector3(-23.0, -8.5, 12.0),
+      new THREE.Vector3(-24.5, 8.5, 21.5)
+    ], 0.68, MATS.pinBlackGND, "wire_vbat_pa4", {
+      title: "VBAT_GND: Chân Dưới R2 (1kΩ) & Tụ C1 (100nF) → STM32 Chân G (GND)",
+      group: "Nhóm Đo Áp Pin VBAT (Mass Tham Chiếu ADC)",
+      colorLabel: "Đen (#48484a) — Mass tham chiếu cho cầu chia áp VBAT",
+      endpoints: "Mạch VBAT [R2 1kΩ & C1 100nF GND] → STM32F411 [G / GND]",
+      dimensions: "Nối điểm 0V của cầu chia áp và tụ lọc C1 100nF trực tiếp về chân G của STM32",
+      coords: "Từ mạch VBAT (-21, -17.5, +4.2) mm → Chân G của STM32 (-24.5, +8.5, +21.5) mm",
+      note: "Lấy mass tham chiếu ngay tại chân G của STM32 giúp kết quả đọc ADC 12-bit tại PA4 không bị sai lệch do sụt áp trên dây nguồn lớn.",
+      alt: "Chuẩn thiết kế mạch đo lường Analog độ chính xác cao."
+    }));
+
+    return group;
+  }
+
+  // Group C: HC-05 V3.0 (6 Pins: STATE->PA5 Purple, RXD->PA2 Blue, TXD->PA3 Blue, GND->G Black, VCC->5V Red, EN=NC)
+  function buildPinToPinUartHc05Wires() {
+    const group = new THREE.Group();
+
+    // 1. UART_RXD (Blue #007aff): HC-05 RXD -> STM32 PA2 (USART2_TX)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-0.5, -21.8, 20.6),
+      new THREE.Vector3(-6.0, -14.0, 21.2),
+      new THREE.Vector3(-18.0, 2.0, 21.8),
+      new THREE.Vector3(-19.5, 8.5, 21.5)
+    ], 0.76, MATS.pinBlueUART, "wire_uart_hc05", {
+      title: "UART2_TX: HC-05 RXD ← STM32 PA2 (USART2_TX)",
+      group: "Nhóm Giao Tiếp UART Bluetooth HC-05 (Màu Xanh Dương #007aff)",
+      colorLabel: "Xanh dương (#007aff) — Đường truyền dữ liệu Telemetry từ STM32 sang HC-05",
+      endpoints: "HC-05 V3.0 [Chân RXD] ↔ STM32F411 [Chân PA2 / USART2_TX]",
+      dimensions: "Tốc độ Baudrate 115200 bps | Đi gọn theo rãnh ngang Tầng 2",
+      coords: "Từ chân RXD của HC-05 (-0.5, -21.8, +20.6) mm → Chân PA2 của STM32 (-19.5, +8.5, +21.5) mm",
+      note: "Đấu chéo chuẩn UART: Chân phát TX (PA2) của STM32 nối vào chân nhận RXD của module Bluetooth HC-05.",
+      alt: "Truyền góc nghiêng Roll/Pitch/Yaw, độ cao VL53L0X và điện áp VBAT về Web Dashboard."
+    }));
+
+    // 2. UART_TXD (Blue #007aff): HC-05 TXD -> STM32 PA3 (USART2_RX)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-0.5, -19.3, 20.6),
+      new THREE.Vector3(-5.0, -12.0, 22.0),
+      new THREE.Vector3(-16.5, 3.0, 22.6),
+      new THREE.Vector3(-17.8, 8.5, 21.5)
+    ], 0.76, MATS.pinBlueUART, "wire_uart_hc05", {
+      title: "UART2_RX: HC-05 TXD → STM32 PA3 (USART2_RX)",
+      group: "Nhóm Giao Tiếp UART Bluetooth HC-05 (Màu Xanh Dương #007aff)",
+      colorLabel: "Xanh dương (#007aff) — Đường nhận lệnh điều khiển từ HC-05 vào STM32",
+      endpoints: "HC-05 V3.0 [Chân TXD] → STM32F411 [Chân PA3 / USART2_RX]",
+      dimensions: "Tốc độ Baudrate 115200 bps (DMA / Interrupt RX)",
+      coords: "Từ chân TXD của HC-05 (-0.5, -19.3, +20.6) mm → Chân PA3 của STM32 (-17.8, +8.5, +21.5) mm",
+      note: "Đấu chéo chuẩn UART: Chân phát TXD của HC-05 nối vào chân nhận RX (PA3) của STM32F411.",
+      alt: "Mức logic 3.3V của HC-05 tương thích trực tiếp với chân PA3 của STM32."
+    }));
+
+    // 3. HC05_STATE (Purple #af52de): HC-05 STATE -> STM32 PA5
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-0.5, -24.3, 20.6),
+      new THREE.Vector3(-8.0, -16.0, 21.5),
+      new THREE.Vector3(-14.0, 2.0, 22.2),
+      new THREE.Vector3(-14.2, 8.5, 21.5)
+    ], 0.74, MATS.pinPurpleCtrl, "wire_uart_hc05", {
+      title: "HC05_STATE: HC-05 STATE → STM32 PA5 (Giám Sát Kết Nối Bluetooth)",
+      group: "Nhóm Tín Hiệu Ngắt & Điều Khiển (Màu Tím #af52de)",
+      colorLabel: "Tím (#af52de) — Tín hiệu báo trạng thái kết nối Bluetooth",
+      endpoints: "HC-05 V3.0 [Chân STATE] → STM32F411 [Chân PA5]",
+      dimensions: "Mức HIGH (3.3V) khi đã kết nối Bluetooth, LOW (0V) khi mất kết nối",
+      coords: "Từ chân STATE ngoài cùng của HC-05 (-0.5, -24.3, +20.6) mm → Chân PA5 của STM32 (-14.2, +8.5, +21.5) mm",
+      note: "Giúp STM32 phát hiện ngay lập tức khi điện thoại/máy tính mất kết nối Bluetooth để tự động giảm ga hạ cánh an toàn (Failsafe).",
+      alt: "Chân thứ 6 ở đầu đối diện của HC-05 là chân EN được để trống hoàn toàn (× NC)."
+    }));
+
+    // 4. HC05_VCC (Red #ff3b30): HC-05 VCC -> +5V BEC (shared with STM32 5V pin)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-0.5, -14.2, 20.6),
+      new THREE.Vector3(-12.0, -10.0, 20.8),
+      new THREE.Vector3(-22.0, 8.5, 21.5)
+    ], 0.74, MATS.pinRed5V, "wire_bec_5v", {
+      title: "HC05_VCC: HC-05 VCC → Nhánh Nguồn +5V BEC (Chân 5V STM32 & ESC M1)",
+      group: "Nhóm Nguồn +5V BEC (Màu Đỏ #ff3b30)",
+      colorLabel: "Đỏ (#ff3b30) — Cấp nguồn +5V cho module HC-05 V3.0",
+      endpoints: "HC-05 V3.0 [Chân VCC (3.6V–6V)] → STM32 [Chân 5V / BEC M1]",
+      dimensions: "Đi từ nhánh +5V BEC sang chân VCC của HC-05 trên Tầng 2",
+      coords: "Từ chân 5V STM32 (-22, +8.5, +21.5) mm → Chân VCC HC-05 (-0.5, -14.2, +20.6) mm",
+      note: "Đế module HC-05 V3.0 tích hợp sẵn IC ổn áp 3.3V nên chân VCC hoạt động chuẩn nhất ở mức nguồn +5V BEC.",
+      alt: "Không lấy nguồn 3.3V cấp vào chân VCC 3.6–6V của đế HC-05 để tránh sụt áp khi phát sóng."
+    }));
+
+    // 5. HC05_GND (Black #48484a): HC-05 GND -> STM32 G (GND)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-0.5, -16.7, 20.6),
+      new THREE.Vector3(-13.5, -11.0, 20.4),
+      new THREE.Vector3(-24.5, 8.5, 21.5)
+    ], 0.72, MATS.pinBlackGND, "wire_uart_hc05", {
+      title: "HC05_GND: HC-05 GND → STM32 Chân G (GND Chung)",
+      group: "Nhóm Mass Chung GND (Màu Đen #48484a)",
+      colorLabel: "Đen (#48484a) — Mass nguồn và tín hiệu UART cho HC-05",
+      endpoints: "HC-05 V3.0 [Chân GND] → STM32F411 [Chân G / GND]",
+      dimensions: "Đi song song dây VCC về chân G của STM32",
+      coords: "Từ chân GND của HC-05 (-0.5, -16.7, +20.6) mm → Chân G của STM32 (-24.5, +8.5, +21.5) mm",
+      note: "Đồng bộ mass truyền thông UART2 giữa HC-05 và STM32F411.",
+      alt: "Chân EN bên cạnh chân VCC được để trống (NC)."
+    }));
+
+    return group;
+  }
+
+  // Group D: Dual Independent I2C Buses:
+  //   - I2C1 (MPU-6050 at Center 0,0, addr 0x68): SCL->PB6 (Green), SDA->PB7 (Green), INT->PB8 (Purple), VCC->3V3 (Orange), GND+AD0->G (Black)
+  //   - I2C2 (VL53L0X at Nose +47mm, addr 0x29): SCL->PB10 (Green), SDA->PB3 (Green), GPIO1->PB9 (Purple), XSHUT->PB5 (Purple), VIN->3V3 (Orange), GND->G (Black)
+  function buildPinToPinDualI2cSensorWires() {
+    const group = new THREE.Group();
+
+    // --- 1. MPU-6050 (CENTER 0,0 — BUS I2C1 0x68) ---
+    // I2C1_SCL: MPU-6050 SCL -> STM32 PB6 (Green #34c759)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-9.5, 3.0, 19.8),
+      new THREE.Vector3(-5.0, 14.0, 23.0),
+      new THREE.Vector3(6.0, 25.5, 21.5)
+    ], 0.78, MATS.pinGreenI2C, "wire_i2c1_mpu", {
+      title: "I2C1_SCL: MPU-6050 SCL → STM32 PB6",
+      group: "Bus I2C1 Độc Lập (MPU-6050 Tâm 0,0 — Địa chỉ 0x68)",
+      colorLabel: "Xanh lá (#34c759) — Xung nhịp I2C1_SCL (400kHz Fast-Mode)",
+      endpoints: "MPU-6050 [Chân SCL] → STM32F411 [Chân PB6 / I2C1_SCL]",
+      dimensions: "Dây ngắn 22mm nối trực tiếp từ tâm (0,0) lên hàng chân PB6 của STM32",
+      coords: "Từ MPU-6050 (-9.5, +3.0, +19.8) mm → Chân PB6 (+6.0, +25.5, +21.5) mm",
+      note: "Xung nhịp I2C1 400kHz chuyên dụng cho cảm biến góc nghiêng MPU-6050 tại tâm (0,0).",
+      alt: "Đường dây cực ngắn giúp giảm điện dung ký sinh, tín hiệu xung vuông I2C1 sắc nét."
+    }));
+
+    // I2C1_SDA: MPU-6050 SDA -> STM32 PB7 (Green #34c759)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-9.5, 1.0, 19.8),
+      new THREE.Vector3(-3.0, 13.5, 23.5),
+      new THREE.Vector3(8.5, 25.5, 21.5)
+    ], 0.78, MATS.pinGreenI2C, "wire_i2c1_mpu", {
+      title: "I2C1_SDA: MPU-6050 SDA ↔ STM32 PB7",
+      group: "Bus I2C1 Độc Lập (MPU-6050 Tâm 0,0 — Địa chỉ 0x68)",
+      colorLabel: "Xanh lá (#34c759) — Đường dữ liệu hai chiều I2C1_SDA (400kHz)",
+      endpoints: "MPU-6050 [Chân SDA] ↔ STM32F411 [Chân PB7 / I2C1_SDA]",
+      dimensions: "Truyền 14 byte dữ liệu Gyro + Accel + Temp mỗi 1ms (1kHz Loop)",
+      coords: "Từ MPU-6050 (-9.5, +1.0, +19.8) mm → Chân PB7 (+8.5, +25.5, +21.5) mm",
+      note: "Chạy trên Bus I2C1 độc lập, hoàn toàn không bị chia sẻ băng thông với cảm biến độ cao VL53L0X.",
+      alt: "Tối ưu độ trễ cho bộ lọc Complementary / Kalman và bộ điều khiển PID Cascaded."
+    }));
+
+    // MPU_INT: MPU-6050 INT -> STM32 PB8 (Purple #af52de)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-9.5, -5.0, 19.8),
+      new THREE.Vector3(1.0, 12.0, 23.2),
+      new THREE.Vector3(11.0, 25.5, 21.5)
+    ], 0.74, MATS.pinPurpleCtrl, "wire_i2c1_mpu", {
+      title: "MPU_INT: MPU-6050 INT → STM32 PB8 (EXTI8 Data-Ready Interrupt)",
+      group: "Nhóm Tín Hiệu Ngắt & Điều Khiển (Màu Tím #af52de)",
+      colorLabel: "Tím (#af52de) — Xung ngắt cứng Data-Ready từ MPU-6050",
+      endpoints: "MPU-6050 [Chân INT] → STM32F411 [Chân PB8 / EXTI8]",
+      dimensions: "Kích hoạt ngắt ngoài EXTI8 trên STM32 đúng mỗi khi mẫu Gyro mới sẵn sàng",
+      coords: "Từ chân INT của MPU-6050 (-9.5, -5.0, +19.8) mm → Chân PB8 (+11.0, +25.5, +21.5) mm",
+      note: "Đồng bộ hóa vòng lặp tính toán PID của STM32 chính xác theo xung nhịp phần cứng nội bộ của MPU-6050.",
+      alt: "Giảm tải CPU do không phải thăm dò (polling) thanh ghi trạng thái I2C liên tục."
+    }));
+
+    // MPU_VCC_3V3: MPU-6050 VCC -> STM32 3V3 (Orange #ff9500)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-9.5, 6.0, 19.8),
+      new THREE.Vector3(-12.0, 16.0, 22.0),
+      new THREE.Vector3(16.0, 25.5, 21.5)
+    ], 0.74, MATS.pinOrange3V3, "wire_i2c1_mpu", {
+      title: "MPU_VCC_3V3: MPU-6050 VCC ← STM32 Chân 3V3 (+3.3V)",
+      group: "Nhóm Nguồn Logic +3.3V (Màu Cam #ff9500)",
+      colorLabel: "Cam (#ff9500) — Nguồn +3.3V sạch từ LDO trên BlackPill",
+      endpoints: "STM32F411 [Chân 3V3] → MPU-6050 [Chân VCC]",
+      dimensions: "Nguồn +3.3V nhiễu thấp cấp cho khối MEMS Gyroscope & Accelerometer",
+      coords: "Từ chân 3V3 của STM32 (+16.0, +25.5, +21.5) mm → Chân VCC của MPU-6050 (-9.5, +6.0, +19.8) mm",
+      note: "Cấp nguồn +3.3V sạch giúp giảm nhiễu trắng trên trục con quay hồi chuyển (Gyro noise floor).",
+      alt: "Dùng chung đường rail +3.3V (Cam #ff9500) với cảm biến VL53L0X."
+    }));
+
+    // MPU_GND_AD0: MPU-6050 GND & AD0 -> STM32 G (Black #48484a)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(-9.5, -3.0, 19.8),
+      new THREE.Vector3(-9.5, 4.2, 19.8),
+      new THREE.Vector3(-18.0, 7.0, 20.5),
+      new THREE.Vector3(-24.5, 8.5, 21.5)
+    ], 0.72, MATS.pinBlackGND, "wire_i2c1_mpu", {
+      title: "MPU_GND_AD0: MPU-6050 GND & AD0 → STM32 Chân G (Khóa Địa Chỉ 0x68)",
+      group: "Nhóm Mass Chung GND (Màu Đen #48484a)",
+      colorLabel: "Đen (#48484a) — Nối chung cả chân GND và chân AD0 xuống Mass",
+      endpoints: "MPU-6050 [Chân GND + Chân AD0] → STM32F411 [Chân G / GND]",
+      dimensions: "Cầu nối ngắn giữa chân AD0 và GND ngay trên header MPU-6050 rồi chạy về chân G",
+      coords: "Từ MPU-6050 (-9.5, -3.0, +19.8) mm → Chân G của STM32 (-24.5, +8.5, +21.5) mm",
+      note: "BẮT BUỘC nối chân AD0 xuống GND để khóa cứng địa chỉ I2C của MPU-6050 ở 0x68 (nếu để AD0 thả nổi, địa chỉ có thể nhảy sang 0x69 làm lỗi khởi tạo IMU!).",
+      alt: "Đúng chuẩn sơ đồ nguyên lý KiCad Pin-to-Pin."
+    }));
+
+    // --- 2. VL53L0X (NOSE UNDER-BELLY — BUS I2C2 0x29) ---
+    // I2C2_SCL: VL53L0X SCL -> STM32 PB10 (Green #34c759)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, 4.0, -4.5),
+      new THREE.Vector3(36.0, 6.0, 10.0),
+      new THREE.Vector3(18.0, 8.0, 18.5),
+      new THREE.Vector3(2.0, 8.5, 21.5)
+    ], 0.78, MATS.pinGreenI2C, "wire_i2c2_vl53", {
+      title: "I2C2_SCL: VL53L0X SCL → STM32 PB10 (Bus I2C2 Độc Lập)",
+      group: "Bus I2C2 Độc Lập (VL53L0X Mũi Dưới Bụng — Địa chỉ 0x29)",
+      colorLabel: "Xanh lá (#34c759) — Xung nhịp I2C2_SCL cho cảm biến Laser ToF",
+      endpoints: "VL53L0X [Chân SCL] → STM32F411 [Chân PB10 / I2C2_SCL]",
+      dimensions: "Đi từ hốc mũi dưới bụng (+47mm) qua rãnh mũi lên Tầng 2 vào chân PB10",
+      coords: "Từ VL53L0X (+44, +4, -4.5) mm → Rãnh mũi (+36, +6, +10) mm → Chân PB10 (+2, +8.5, +21.5) mm",
+      note: "Chạy trên bộ ngoại vi I2C2 phần cứng hoàn toàn độc lập với I2C1 của MPU-6050.",
+      alt: "Đảm bảo việc đọc khoảng cách laser dưới đất không làm trễ dù chỉ 1 micro-giây của vòng lặp cân bằng IMU."
+    }));
+
+    // I2C2_SDA: VL53L0X SDA -> STM32 PB3 (Green #34c759)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, 2.0, -4.5),
+      new THREE.Vector3(35.0, 11.0, 10.0),
+      new THREE.Vector3(16.0, 22.0, 19.5),
+      new THREE.Vector3(0.5, 25.5, 21.5)
+    ], 0.78, MATS.pinGreenI2C, "wire_i2c2_vl53", {
+      title: "I2C2_SDA: VL53L0X SDA ↔ STM32 PB3 (Bus I2C2 Độc Lập)",
+      group: "Bus I2C2 Độc Lập (VL53L0X Mũi Dưới Bụng — Địa chỉ 0x29)",
+      colorLabel: "Xanh lá (#34c759) — Đường dữ liệu I2C2_SDA (Chân PB3 / AF9)",
+      endpoints: "VL53L0X [Chân SDA] ↔ STM32F411 [Chân PB3 / I2C2_SDA]",
+      dimensions: "Trên STM32F411CEU6, chân PB3 (AF9) là đường dữ liệu chính thức của I2C2_SDA",
+      coords: "Từ VL53L0X (+44, +2, -4.5) mm → Rãnh mũi → Chân PB3 (+0.5, +25.5, +21.5) mm",
+      note: "Truyền kết quả đo khoảng cách mặt đất (0 – 2000 mm) về STM32 để giữ độ cao tự động (Altitude Hold).",
+      alt: "Hoàn toàn không xung đột chân với I2C1 (PB6/PB7)."
+    }));
+
+    // VL53_GPIO1: VL53L0X GPIO1 -> STM32 PB9 (Purple #af52de)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, -2.0, -4.5),
+      new THREE.Vector3(34.0, 14.0, 11.0),
+      new THREE.Vector3(20.0, 24.0, 20.0),
+      new THREE.Vector3(13.5, 25.5, 21.5)
+    ], 0.74, MATS.pinPurpleCtrl, "wire_i2c2_vl53", {
+      title: "VL53_GPIO1: VL53L0X GPIO1 → STM32 PB9 (Ngắt Báo Đo Xong ToF)",
+      group: "Nhóm Tín Hiệu Ngắt & Điều Khiển (Màu Tím #af52de)",
+      colorLabel: "Tím (#af52de) — Xung ngắt báo kết quả đo laser mới từ VL53L0X",
+      endpoints: "VL53L0X [Chân GPIO1] → STM32F411 [Chân PB9 / EXTI9]",
+      dimensions: "Kích hoạt ngắt ngoài EXTI9 khi phép đo Time-of-Flight hoàn tất",
+      coords: "Từ VL53L0X (+44, -2, -4.5) mm → Chân PB9 (+13.5, +25.5, +21.5) mm",
+      note: "Nhờ dùng ngắt GPIO1 → PB9, STM32 chỉ đọc I2C2 đúng thời điểm có mẫu độ cao mới, không bao giờ phải chờ đợi (blocking wait).",
+      alt: "Tối ưu tuyệt đối cho hệ thống điều khiển bay thời gian thực."
+    }));
+
+    // VL53_XSHUT: VL53L0X XSHUT -> STM32 PB5 (Purple #af52de)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, -4.0, -4.5),
+      new THREE.Vector3(33.0, 12.0, 10.5),
+      new THREE.Vector3(14.0, 23.0, 19.8),
+      new THREE.Vector3(3.5, 25.5, 21.5)
+    ], 0.74, MATS.pinPurpleCtrl, "wire_i2c2_vl53", {
+      title: "VL53_XSHUT: VL53L0X XSHUT ← STM32 PB5 (Chân Reset/Khởi Tạo Phần Cứng)",
+      group: "Nhóm Tín Hiệu Ngắt & Điều Khiển (Màu Tím #af52de)",
+      colorLabel: "Tím (#af52de) — Tín hiệu điều khiển bật/tắt & reset cảm biến VL53L0X",
+      endpoints: "STM32F411 [Chân PB5 / GPIO_Out] → VL53L0X [Chân XSHUT]",
+      dimensions: "Kéo lên HIGH (3.3V) để bật cảm biến, kéo xuống LOW để phần cứng reset",
+      coords: "Từ chân PB5 (+3.5, +25.5, +21.5) mm → Chân XSHUT của VL53L0X (+44, -4, -4.5) mm",
+      note: "Cho phép STM32 chủ động khởi động lại cảm biến VL53L0X bằng phần cứng nếu gặp nhiễu ánh sáng mạnh ngoài trời.",
+      alt: "Đấu nối đầy đủ cả 6 chân của module VL53L0X."
+    }));
+
+    // VL53_VIN_3V3: VL53L0X VIN -> STM32 3V3 (Orange #ff9500)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, 6.0, -4.5),
+      new THREE.Vector3(35.0, 16.0, 11.5),
+      new THREE.Vector3(16.0, 25.5, 21.5)
+    ], 0.74, MATS.pinOrange3V3, "wire_i2c2_vl53", {
+      title: "VL53_VIN_3V3: VL53L0X VIN ← STM32 Chân 3V3 (+3.3V)",
+      group: "Nhóm Nguồn Logic +3.3V (Màu Cam #ff9500)",
+      colorLabel: "Cam (#ff9500) — Cấp nguồn +3.3V cho cảm biến Laser VL53L0X",
+      endpoints: "STM32F411 [Chân 3V3] → VL53L0X [Chân VIN]",
+      dimensions: "Đi cùng bó dây mũi từ chân 3V3 xuống hốc cảm biến mũi",
+      coords: "Từ chân 3V3 STM32 (+16, +25.5, +21.5) mm → Chân VIN VL53L0X (+44, +6, -4.5) mm",
+      note: "Cấp nguồn +3.3V đồng bộ mức áp giao tiếp I2C2 với STM32F411.",
+      alt: "Tách biệt hoàn toàn khỏi đường nguồn công suất +5V BEC và +14.8V VBAT."
+    }));
+
+    // VL53_GND: VL53L0X GND -> STM32 G (Black #48484a)
+    group.add(createPinToPinWire([
+      new THREE.Vector3(44.0, -6.0, -4.5),
+      new THREE.Vector3(32.0, -4.0, 8.0),
+      new THREE.Vector3(-10.0, 5.0, 18.0),
+      new THREE.Vector3(-24.5, 8.5, 21.5)
+    ], 0.72, MATS.pinBlackGND, "wire_i2c2_vl53", {
+      title: "VL53_GND: VL53L0X GND → STM32 Chân G (GND Chung)",
+      group: "Nhóm Mass Chung GND (Màu Đen #48484a)",
+      colorLabel: "Đen (#48484a) — Mass cho cảm biến Laser VL53L0X",
+      endpoints: "VL53L0X [Chân GND] → STM32F411 [Chân G / GND]",
+      dimensions: "Đi gọn theo sàn rãnh về chân G của STM32",
+      coords: "Từ VL53L0X (+44, -6, -4.5) mm → Chân G của STM32 (-24.5, +8.5, +21.5) mm",
+      note: "Khép kín mạch nguồn và tín hiệu I2C2 cho cảm biến đo độ cao ở mũi.",
+      alt: "Đảm bảo chuẩn Pin-to-Pin 100%."
+    }));
+
+    return group;
+  }
+
+  // --- 6.7. BUILD PVC ARMS WITH 2 ELLIPTICAL WIRE SLOTS (6x12mm), 30A ESCs, MOTORS, PROPS & BATTERY ---
+
+  function buildPvcArmWithEllipticalSlotsV4(quadrantAngle) {
+    const armGroup = new THREE.Group();
+    armGroup.rotation.z = quadrantAngle;
+
+    const pipeShape = new THREE.Shape();
+    pipeShape.absarc(0, 0, GEOM.pvcOD / 2, 0, Math.PI * 2, false);
+    addCircleHole(pipeShape, 0, 0, GEOM.pvcID / 2);
+
+    const pipeGeo = new THREE.ExtrudeGeometry(pipeShape, { depth: GEOM.pvcLen, bevelEnabled: false, curveSegments: 36 });
+    const pipeMesh = new THREE.Mesh(pipeGeo, MATS.pvcPipe.clone());
+    pipeMesh.rotation.y = Math.PI / 2;
+    pipeMesh.position.set(GEOM.pvcRIn, 0, GEOM.armZ);
+    armGroup.add(pipeMesh);
+
+    [42.0, 177.0].forEach(function (rx) {
+      const sleeveMesh = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 22.0, 24).rotateZ(Math.PI / 2), MATS.crushSleeveGreen.clone());
+      sleeveMesh.position.set(rx, 0, GEOM.armZ);
+      armGroup.add(sleeveMesh);
+    });
+
+    const rootPinMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 16.4, 16), MATS.pvcInnerDark);
+    rootPinMesh.position.set(44.0, 0, GEOM.armZ);
+    armGroup.add(rootPinMesh);
+
+    return armGroup;
+  }
+
+  function buildEllipticalSlotsAndMotorPhaseWiresV4(quadrantAngle) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    // 2 Elliptical Wire Slots (6.0mm x 12.0mm) on underside of PVC pipe (r = 169.0mm and r = 113.0mm)
+    [169.0, 113.0].forEach(function (slotR) {
+      const slotGroup = new THREE.Group();
+      slotGroup.position.set(slotR, 0, GEOM.armZ - 7.8);
+
+      const cavityGeo = new THREE.CylinderGeometry(3.0, 3.0, 3.2, 24);
+      cavityGeo.rotateX(Math.PI / 2);
+      cavityGeo.scale(2.0, 1.0, 1.0); // 12.0mm x 6.0mm elliptical slot
+      slotGroup.add(new THREE.Mesh(cavityGeo, MATS.pvcInnerDark));
+
+      const rimRingGeo = new THREE.RingGeometry(2.6, 3.45, 28);
+      rimRingGeo.scale(2.0, 1.0, 1.0);
+      const rimMesh = new THREE.Mesh(rimRingGeo, new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide }));
+      rimMesh.position.z = -1.65;
+      slotGroup.add(rimMesh);
+
+      group.add(slotGroup);
+    });
+
+    const wireOffsetsY = [-1.8, 0.0, 1.8];
+    const wireMats = [MATS.pinRed5V, MATS.pinYellowPWM, MATS.pinBlackGND];
+
+    wireOffsetsY.forEach(function (wy, idx) {
+      const bulletMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 12.0, 16).rotateZ(Math.PI / 2), MATS.goldBullet.clone());
+      bulletMesh.position.set(108.5, wy * 2.5, -3.2);
+      group.add(bulletMesh);
+
+      const phaseCurve = createPinToPinWire([
+        new THREE.Vector3(GEOM.armRadius - 3.0, wy * 1.3, 23.0),
+        new THREE.Vector3(174.0, wy * 0.9, 6.5),
+        new THREE.Vector3(169.0, wy * 0.8, 4.2),   // Entering Elliptical Slot 1 (6x12mm)
+        new THREE.Vector3(158.0, wy * 0.8, 10.5),  // Concealed inside hollow PVC pipe
+        new THREE.Vector3(123.0, wy * 0.8, 10.5),  // Concealed inside hollow PVC pipe
+        new THREE.Vector3(113.0, wy * 1.1, 4.2),   // Exiting Elliptical Slot 2 (6x12mm)
+        new THREE.Vector3(110.0, wy * 2.5, -3.2)   // Into 3.5mm Gold Bullet Connector
+      ], 1.12, wireMats[idx], "pvc_wire_slots", {
+        title: "MOTOR_PHASE_" + (idx + 1) + ": Dây 3 Pha Motor Luồn Qua 2 Lỗ Elip 6×12mm → Giắc Đạn 3.5mm ESC",
+        group: "Tuyến Dây 3 Pha Motor Luồn Ngầm Ống PVC Ø16mm",
+        colorLabel: idx === 0 ? "Đỏ — Pha U Motor" : (idx === 1 ? "Vàng — Pha V Motor" : "Đen — Pha W Motor"),
+        endpoints: "Motor 2212 → Lỗ Elip 1 (r=169mm) → Lòng ống PVC → Lỗ Elip 2 (r=113mm) → Giắc đạn 3.5mm ESC 30A",
+        dimensions: "Dây Silicone 18AWG chui gọn qua 2 lỗ rãnh Elip 6.0 × 12.0 mm dưới bụng ống PVC",
+        coords: "Ẩn kín trong lòng ống từ r = 169.0 mm về r = 113.0 mm",
+        note: "Tráo đổi 2 trong 3 giắc đạn vàng 3.5mm dưới bụng ống nếu cần đảo chiều quay CW / CCW của motor.",
+        alt: "Giữ mặt trên ống PVC nguyên vẹn 100%, không làm yếu tay đòn."
+      });
+      group.add(phaseCurve);
+    });
+
+    return group;
+  }
+
+  function buildEscToPdbPowerHarnessV4(quadrantAngle) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    [
+      { wy: -3.8, mat: MATS.pinRed5V, label: "ESC_PWR_POS (+14.8V)" },
+      { wy: 3.8, mat: MATS.pinBlackGND, label: "ESC_PWR_GND (GND)" }
+    ].forEach(function (pw) {
+      group.add(createPinToPinWire([
+        new THREE.Vector3(61.0, pw.wy, -3.2),
+        new THREE.Vector3(43.0, pw.wy * 1.1, 1.5),
+        new THREE.Vector3(29.0, pw.wy * 0.9, 4.5),
+        new THREE.Vector3(16.0, pw.wy * 0.7, 2.6)
+      ], 1.4, pw.mat, "power_cap_wiring", {
+        title: pw.label + ": Dây Nguồn 16AWG Từ ESC 30A → Mạch Chia Nguồn PDB Tầng 1",
+        group: "Hệ Thống Dây Nguồn Động Lực ESC – PDB – Tụ Low-ESR",
+        colorLabel: pw.wy < 0 ? "Đỏ (#ff3b30) — Nguồn dương +14.8V cấp cho ESC 30A" : "Đen (#48484a) — Nguồn âm GND cấp cho ESC 30A",
+        endpoints: "PDB Tầng 1 [+VBAT / GND] → Đầu vào nguồn ESC 30A",
+        dimensions: "Dây Silicone 16AWG chui qua rãnh vòm hông Tầng 1 (15 × 9.5 mm)",
+        coords: "Từ đầu trong ESC (r = 61.0 mm) → Bàn hàn PDB Tầng 1 (r = 16.0 mm, Z = +2.6 mm)",
+        note: "Được lọc phẳng xung nhiễu bởi Tụ điện hóa Low-ESR 1000µF 35V hàn ngay trên mạch PDB.",
+        alt: "Đi gọn dưới gầm họng ống PVC, không chạm vào tầng mạch điều khiển phía trên."
+      }));
+    });
+
+    return group;
+  }
+
+  function buildEsc30aAndCClipAssemblyV4(quadrantAngle) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    const escRoot = new THREE.Group();
+    escRoot.position.set(83.5, 0, GEOM.armZ);
+
+    [-14.5, 14.5].forEach(function (dx) {
+      const clipMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(10.6, 10.6, 8.5, 28, 1, false, -0.5, Math.PI * 1.45).rotateZ(Math.PI / 2),
+        MATS.petgOrange.clone()
+      );
+      clipMesh.position.x = dx;
+      escRoot.add(clipMesh);
+    });
+
+    const cradleSpine = new THREE.Mesh(new THREE.BoxGeometry(45.0, 27.0, 2.4), MATS.petgOrange.clone());
+    cradleSpine.position.z = -9.5;
+    escRoot.add(cradleSpine);
+
+    [-14.0, 14.0].forEach(function (gx) {
+      [-13.0, 13.0].forEach(function (gy) {
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(7.0, 2.2, 10.5), MATS.petgOrange.clone());
+        grip.position.set(gx, gy, -15.0);
+        escRoot.add(grip);
+      });
+    });
+
+    const escBody = new THREE.Mesh(new THREE.BoxGeometry(45.0, 24.0, 8.8), MATS.escBodyBlue.clone());
+    escBody.position.z = -15.2;
+    escRoot.add(escBody);
+
+    const sink = new THREE.Mesh(new THREE.BoxGeometry(32.0, 20.0, 1.2), MATS.escHeatsinkAlu.clone());
+    sink.position.z = -19.8;
+    escRoot.add(sink);
+
+    group.add(escRoot);
+    return group;
+  }
+
+  function buildMotorMountSaddleV4(quadrantAngle) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    const localMount = new THREE.Group();
+    localMount.position.set(GEOM.armRadius, 0, GEOM.armZ);
+
+    const deckShape = new THREE.Shape();
+    deckShape.absarc(0, 0, 14.25, 0, Math.PI * 2, false);
+    addCircleHole(deckShape, 0, 0, 4.25);
+    addCircleHole(deckShape, -9.5, 0, 1.60);
+    addCircleHole(deckShape, 9.5, 0, 1.60);
+    addCircleHole(deckShape, 0, -8.0, 1.60);
+    addCircleHole(deckShape, 0, 8.0, 1.60);
+
+    const deckMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(deckShape, { depth: 5.0, bevelEnabled: false, curveSegments: 32 }), MATS.petgMotorMount.clone());
+    deckMesh.position.z = 8.0;
+    localMount.add(deckMesh);
+
+    const saddleShape = new THREE.Shape();
+    saddleShape.absarc(0, 0, 11.4, -0.45, Math.PI + 0.45, false);
+    saddleShape.absarc(0, 0, 8.11, Math.PI + 0.45, -0.45, true);
+    saddleShape.closePath();
+
+    const saddleMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(saddleShape, { depth: 32.0, bevelEnabled: false, curveSegments: 28 }), MATS.petgMotorMount.clone());
+    saddleMesh.rotation.y = Math.PI / 2;
+    saddleMesh.rotation.z = Math.PI / 2;
+    saddleMesh.position.set(-16.0, 0, 0);
+    localMount.add(saddleMesh);
+
+    group.add(localMount);
+    return group;
+  }
+
+  function buildMotorAssembly(quadrantAngle, isCCW) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    const motorRoot = new THREE.Group();
+    motorRoot.position.set(GEOM.armRadius, 0, GEOM.armZ + 13.0);
+
+    const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 4.0, 28).rotateX(Math.PI / 2), MATS.motorBody.clone());
+    baseMesh.position.z = 2.0;
+    motorRoot.add(baseMesh);
+
+    const windingMesh = new THREE.Mesh(new THREE.CylinderGeometry(11.2, 11.2, 9.0, 24).rotateX(Math.PI / 2), MATS.copperWindings);
+    windingMesh.position.z = 9.0;
+    motorRoot.add(windingMesh);
+
+    const bellMesh = new THREE.Mesh(new THREE.CylinderGeometry(14.0, 14.0, 13.5, 32, 1, true).rotateX(Math.PI / 2), MATS.motorBody.clone());
+    bellMesh.position.z = 11.0;
+    motorRoot.add(bellMesh);
+
+    const crownMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(9.0, 14.0, 3.0, 32).rotateX(Math.PI / 2),
+      isCCW ? MATS.motorAccentRed.clone() : MATS.motorBody.clone()
+    );
+    crownMesh.position.z = 19.0;
+    motorRoot.add(crownMesh);
+
+    const shaftMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 12.0, 16).rotateX(Math.PI / 2), MATS.steelM3);
+    shaftMesh.position.z = 24.0;
+    motorRoot.add(shaftMesh);
+
+    group.add(motorRoot);
+    return group;
+  }
+
+  function buildPropeller8InchAssembly(quadrantAngle, isCCW) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    const propRoot = new THREE.Group();
+    propRoot.position.set(GEOM.armRadius, 0, 47.5);
+
+    const rotorSpinGroup = new THREE.Group();
+    const hubMat = isCCW ? MATS.propBladeCCW.clone() : MATS.propBladeCW.clone();
+    rotorSpinGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 6.0, 24).rotateX(Math.PI / 2), hubMat));
+
+    const nutMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 4.5, 6).rotateX(Math.PI / 2), isCCW ? MATS.steelM3 : MATS.motorAccentRed);
+    nutMesh.position.z = 4.5;
+    rotorSpinGroup.add(nutMesh);
+
+    const pitchTilt = (isCCW ? 1 : -1) * 0.22;
+    [-1, 1].forEach(function (side) {
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(5.0, -4.5);
+      bladeShape.quadraticCurveTo(48.0, -11.5, 96.0, -4.2);
+      bladeShape.quadraticCurveTo(101.6, 0.0, 96.0, 4.2);
+      bladeShape.quadraticCurveTo(48.0, 8.5, 5.0, 4.5);
+      bladeShape.closePath();
+
+      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 1.4, bevelEnabled: false, curveSegments: 20 });
+      const bladeMesh = new THREE.Mesh(bladeGeo, hubMat);
+      bladeMesh.rotation.x = pitchTilt;
+      if (side === -1) bladeMesh.rotation.z = Math.PI;
+      rotorSpinGroup.add(bladeMesh);
+    });
+
+    propRoot.add(rotorSpinGroup);
+    spinningRotors.push({ obj: rotorSpinGroup, dir: isCCW ? 1 : -1 });
+
+    propRoot.add(new THREE.Mesh(new THREE.CylinderGeometry(GEOM.propRadius, GEOM.propRadius, 1.0, 64).rotateX(Math.PI / 2), MATS.propZoneDisc));
+
+    const ringMesh = new THREE.Mesh(
+      new THREE.RingGeometry(GEOM.propRadius - 1.2, GEOM.propRadius, 64),
+      new THREE.MeshBasicMaterial({ color: isCCW ? 0x4ade80 : 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+    );
+    ringMesh.position.z = 0.7;
+    propRoot.add(ringMesh);
+
+    group.add(propRoot);
+    return group;
+  }
+
+  function buildLandingGearAssembly(quadrantAngle) {
+    const group = new THREE.Group();
+    group.rotation.z = quadrantAngle;
+
+    const legRoot = new THREE.Group();
+    legRoot.position.set(144.0, 0, GEOM.armZ);
+
+    const printedLeg = new THREE.Group();
+    printedLeg.add(new THREE.Mesh(new THREE.CylinderGeometry(11.15, 11.15, 20.0, 28, 1, false, -0.35, Math.PI * 1.35).rotateZ(Math.PI / 2), MATS.tpuTeal.clone()));
+
+    [-5.8, 5.8].forEach(function (dx) {
+      const strutMesh = new THREE.Mesh(new THREE.BoxGeometry(5.5, 16.0, 64.0), MATS.tpuTeal.clone());
+      strutMesh.position.set(dx, 0, -44.0);
+      printedLeg.add(strutMesh);
+    });
+
+    const skidMesh = new THREE.Mesh(new THREE.BoxGeometry(38.0, 18.0, 5.0), MATS.tpuTeal.clone());
+    skidMesh.position.z = -77.5;
+    printedLeg.add(skidMesh);
+
+    legRoot.add(printedLeg);
+    printedHubVisuals.push(printedLeg);
+
+    const commLeg = new THREE.Group();
+    commLeg.visible = false;
+    commLeg.add(new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, 32.0, 24).rotateZ(Math.PI / 2), MATS.pvcFittingAlt.clone()));
+    const vPipe = new THREE.Mesh(new THREE.CylinderGeometry(8.0, 8.0, 64.0, 24).rotateX(Math.PI / 2), MATS.pvcPipe.clone());
+    vPipe.position.z = -38.0;
+    commLeg.add(vPipe);
+    const botTee = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, 42.0, 24).rotateZ(Math.PI / 2), MATS.pvcFittingAlt.clone());
+    botTee.position.z = -69.5;
+    commLeg.add(botTee);
+
+    legRoot.add(commLeg);
+    commercialFittingVisuals.push(commLeg);
+
+    group.add(legRoot);
+    return group;
+  }
+
+  function buildBatteryAndTrayAssemblyV4() {
+    const group = new THREE.Group();
+
+    const trayShape = createChamferedRectShape(90.0, 54.0, 5.0);
+    [[-20.0, 0], [0, 0], [20.0, 0]].forEach(function (p) {
+      addCircleHole(trayShape, p[0], p[1], 7.0);
+    });
+    const deckMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(trayShape, { depth: 4.0, bevelEnabled: false }), MATS.batteryTrayAmber.clone());
+    deckMesh.position.set(-10.0, 0, -8.0);
+    group.add(deckMesh);
+
+    [-25.5, 25.5].forEach(function (yPos) {
+      [-35.0, 0.0, 15.0].forEach(function (rx) {
+        const rMesh = new THREE.Mesh(new THREE.BoxGeometry(16.0, 3.0, 10.0), MATS.batteryTrayAmber.clone());
+        rMesh.position.set(rx, yPos, -13.0);
+        group.add(rMesh);
+      });
+    });
+
+    // 4S 2200mAh LiPo Pack (stops at X = +35.0mm, clearing Nose VL53L0X at X = +47.0mm!)
+    const packMesh = new THREE.Mesh(new THREE.BoxGeometry(92.0, 37.0, 34.0), MATS.lipoBlue.clone());
+    packMesh.position.set(-11.0, 0, -25.0);
+    group.add(packMesh);
+
+    [-28.0, 8.0].forEach(function (sx) {
+      const strapMesh = new THREE.Mesh(new THREE.BoxGeometry(20.0, 41.0, 38.5), MATS.velcroBlack.clone());
+      strapMesh.position.set(sx, 0, -24.5);
+      group.add(strapMesh);
+    });
+
+    return group;
+  }
+
+  function buildHorizontalArmCrossBoltsV4() {
+    const g = new THREE.Group();
+    [45, -45, 135, -135].forEach(function (angDeg) {
+      const armBoltG = new THREE.Group();
+      armBoltG.rotation.z = (angDeg * Math.PI) / 180;
+
+      const shank = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 28.0, 16), MATS.steelM3);
+      shank.position.set(44.0, 0, 12.0);
+      armBoltG.add(shank);
+
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 2.8, 16), MATS.goldBullet);
+      head.position.set(44.0, 14.0, 12.0);
+      armBoltG.add(head);
+
+      g.add(armBoltG);
+    });
+    return g;
+  }
+
+  function buildTopCornerScrewsV4() {
+    const g = new THREE.Group();
+    [[47.0, 16.0], [47.0, -16.0], [-47.0, 16.0], [-47.0, -16.0]].forEach(function (pt) {
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 8.0, 16).rotateX(Math.PI / 2), MATS.steelM3);
+      screw.position.set(pt[0], pt[1], GEOM.topPlateZ + 2.0);
+      g.add(screw);
+    });
+    return g;
+  }
+
+  // --- 7. INSTANTIATE FULL REV 4.0 / V4 DRONE SCENE ---
+  function buildFullDroneSceneV4() {
+    // 1. Monoblock Center Hub (110 x 80 x 35mm)
+    registerPart(
+      buildMonoblockCenterHubV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, -16),
+      "monoblock_hub",
+      "pvcArms",
+      "monoblock_hub"
+    );
+
+    // 2. Tier-1 Power Bay: PDB + Low-ESR Capacitor (1000uF 35V) + Rear Male XT60
+    registerPart(
+      buildTier1PowerAndCapacitorV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 8),
+      "tier1_power_cap",
+      "powerCapWiring",
+      "power_cap_wiring"
+    );
+
+    // 3. Closed-Loop Female XT60 & 12AWG Battery Leads to Under-Belly 4S LiPo
+    registerPart(
+      buildBatteryXt60ClosedLoopV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(-40, 0, -68),
+      "battery_xt60_loop",
+      "powerCapWiring",
+      "power_cap_wiring"
+    );
+
+    // 4. Tier-2 Control Boards (STM32F411 + SWD, HC-05 V3.0, MPU-6050 at 0,0, Nose VL53L0X)
+    registerPart(
+      buildControlBoardsAndSensorsV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 38),
+      "control_boards_sensors",
+      "controlBoards",
+      "stm32_swd_board"
+    );
+
+    // 5. Pin-to-Pin 3D Wire Groups (Individually togglable & hoverable!)
+    registerPart(
+      buildPinToPinPwmAndBecWires(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 42),
+      "pin2pin_pwm_bec",
+      "pwmWires",
+      "wire_pwm_esc"
+    );
+    registerPart(
+      buildPinToPinVbatDividerAndWires(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 22),
+      "pin2pin_vbat",
+      "vbatWires",
+      "wire_vbat_pa4"
+    );
+    registerPart(
+      buildPinToPinUartHc05Wires(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 46),
+      "pin2pin_uart",
+      "uartWires",
+      "wire_uart_hc05"
+    );
+    registerPart(
+      buildPinToPinDualI2cSensorWires(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 48),
+      "pin2pin_i2c",
+      "i2cWires",
+      "wire_i2c1_mpu"
+    );
+
+    // 6. Snap-Fit Top Plate (at Z = +35.0mm) + 4 Corner Screws
+    registerPart(
+      buildSnapFitTopPlateV4(),
+      new THREE.Vector3(0, 0, GEOM.topPlateZ),
+      new THREE.Vector3(0, 0, 88),
+      "top_plate",
+      "topPlate",
+      "monoblock_hub"
+    );
+    registerPart(
+      buildTopCornerScrewsV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 108),
+      "top_corner_screws",
+      "topPlate",
+      "monoblock_hub"
+    );
+
+    // 7. 4 Horizontal M3 Cross-Bolts locking the 4 PVC arms
+    registerPart(
+      buildHorizontalArmCrossBoltsV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 32),
+      "hub_cross_bolts",
+      "pvcArms",
+      "monoblock_hub"
+    );
+
+    // 8. Open-Ended CG-Adjustable Battery Tray & 4S LiPo
+    registerPart(
+      buildBatteryAndTrayAssemblyV4(),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, -68),
+      "battery_tray",
+      "pvcArms",
+      "monoblock_hub"
+    );
+
+    // 9. Four Quadrants: PVC Arms, 2x Elliptical Wire Holes (6x12mm) + 3-Phase Wires, ESC 30A C-Clips, ESC-to-PDB Power Cables, Motor Mounts, Motors, Props, Landing Gear
+    const armConfigs = [
+      { angle: Math.PI * 0.25, isCCW: true },
+      { angle: -Math.PI * 0.25, isCCW: false },
+      { angle: Math.PI * 0.75, isCCW: false },
+      { angle: -Math.PI * 0.75, isCCW: true }
+    ];
+
+    armConfigs.forEach(function (cfg) {
+      const ux = Math.cos(cfg.angle);
+      const uy = Math.sin(cfg.angle);
+
+      registerPart(
+        buildPvcArmWithEllipticalSlotsV4(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 70, uy * 70, 0),
+        "pvc_arm",
+        "pvcArms",
+        "pvc_wire_slots"
+      );
+
+      registerPart(
+        buildEllipticalSlotsAndMotorPhaseWiresV4(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 70, uy * 70, -10),
+        "pvc_slot_phase_wires",
+        "pvcWireSlots",
+        "pvc_wire_slots"
+      );
+
+      registerPart(
+        buildEsc30aAndCClipAssemblyV4(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 52, uy * 52, -34),
+        "esc_30a",
+        "propellers",
+        "power_cap_wiring"
+      );
+
+      registerPart(
+        buildEscToPdbPowerHarnessV4(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 30, uy * 30, -8),
+        "esc_pdb_power_wires",
+        "powerCapWiring",
+        "power_cap_wiring"
+      );
+
+      registerPart(
+        buildMotorMountSaddleV4(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 86, uy * 86, 28),
+        "motor_mount",
+        "pvcArms",
+        "pvc_wire_slots"
+      );
+
+      registerPart(
+        buildMotorAssembly(cfg.angle, cfg.isCCW),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 86, uy * 86, 62),
+        "motor_2212",
+        "pvcArms",
+        "pvc_wire_slots"
+      );
+
+      registerPart(
+        buildPropeller8InchAssembly(cfg.angle, cfg.isCCW),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 86, uy * 86, 102),
+        "prop_8inch",
+        "propellers",
+        "monoblock_hub"
+      );
+
+      registerPart(
+        buildLandingGearAssembly(cfg.angle),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(ux * 68, uy * 68, -56),
+        "landing_gear",
+        "pvcArms",
+        "monoblock_hub"
+      );
+    });
+  }
+
+  buildFullDroneSceneV4();
+
+  // --- 8. UI STATE & INTERACTION LOGIC ---
+  const state = {
+    explodeTarget: 0.0,
+    explodeCurrent: 0.0,
+    currentStep: 7,
+    stepModeActive: false,
+    stepEntryProgress: 1.0,
+    selectedPartKey: "wire_i2c1_mpu",
+    hoveredMesh: null,
+    isolatedPartKey: null,
+    spinProps: true,
+    useCommercialFittings: false,
+    wireframe: false,
+    layers: {
+      powerCapWiring: true,
+      pwmWires: true,
+      i2cWires: true,
+      uartWires: true,
+      vbatWires: true,
+      pvcWireSlots: true,
+      controlBoards: true,
+      topPlate: true,
+      propellers: true,
+      pvcArms: true
+    }
+  };
+
+  const layerTopPlateCheckbox = document.getElementById("layer-top-plate");
+  const hudHintEl = document.getElementById("hud-interaction-hint");
+
+  function setCameraPreset(presetName) {
+    if (presetName === "iso") {
+      orbit.desiredTarget.set(0, -2, 0);
+      orbit.desiredTheta = Math.PI * 0.27;
+      orbit.desiredPhi = Math.PI * 0.31;
+      orbit.desiredRadius = 480;
+    } else if (presetName === "top") {
+      orbit.desiredTarget.set(0, 0, 0);
+      orbit.desiredTheta = 0.0;
+      orbit.desiredPhi = 0.06;
+      orbit.desiredRadius = 525;
+    } else if (presetName === "side") {
+      orbit.desiredTarget.set(0, -8, 0);
+      orbit.desiredTheta = 0.0;
+      orbit.desiredPhi = Math.PI * 0.49;
+      orbit.desiredRadius = 450;
+    } else if (presetName === "front") {
+      orbit.desiredTarget.set(0, -8, 0);
+      orbit.desiredTheta = Math.PI * 0.5;
+      orbit.desiredPhi = Math.PI * 0.48;
+      orbit.desiredRadius = 435;
+    } else if (presetName === "wiring_bay") {
+      // Automatically hide Top Plate so the 2-Tier Electronics & Pin-to-Pin Wiring are 100% unobstructed!
+      state.layers.topPlate = false;
+      if (layerTopPlateCheckbox) {
+        layerTopPlateCheckbox.checked = false;
+      }
+      updatePartVisibility();
+
+      orbit.desiredTarget.set(-2, 16, 0);
+      orbit.desiredTheta = -Math.PI * 0.22;
+      orbit.desiredPhi = Math.PI * 0.29;
+      orbit.desiredRadius = 155;
+    } else if (presetName === "motor") {
+      orbit.desiredTarget.set(105, 8, -105);
+      orbit.desiredTheta = Math.PI * 0.34;
+      orbit.desiredPhi = Math.PI * 0.56;
+      orbit.desiredRadius = 170;
+    }
+  }
+
+  // --- 8.1. EXPLODED VIEW SLIDER ---
+  const explodeSlider = document.getElementById("explode-slider");
+  const explodeBadge = document.getElementById("explode-pct-badge");
+  const explodeStateText = document.getElementById("explode-state-text");
+
+  function syncSliderCSSVariables(valNum) {
+    explodeSlider.style.setProperty("--attr-min", explodeSlider.min || 0);
+    explodeSlider.style.setProperty("--attr-max", explodeSlider.max || 100);
+    explodeSlider.style.setProperty("--control-value", valNum);
+  }
+
+  function setExplodePercentage(pct) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    state.stepModeActive = false;
+    state.explodeTarget = clamped / 100.0;
+    explodeSlider.value = String(clamped);
+    syncSliderCSSVariables(clamped);
+
+    let statusLabel = "Lắp hoàn chỉnh (0%)";
+    if (clamped > 0 && clamped <= 35) statusLabel = "Hé mở Khoang 35mm & XT60";
+    else if (clamped > 35 && clamped <= 75) statusLabel = "Tách 2 Tầng Mạch & Dây";
+    else if (clamped > 75) statusLabel = "Phân rã hoàn toàn (100%)";
+
+    explodeBadge.textContent = clamped + "%";
+    explodeStateText.textContent = statusLabel;
+    explodeSlider.setAttribute("aria-valuetext", clamped + "% - " + statusLabel);
+    updatePartVisibility();
+  }
+
+  syncSliderCSSVariables(0);
+  explodeSlider.addEventListener("input", function () {
+    setExplodePercentage(Number(explodeSlider.value));
+  });
+
+  document.querySelectorAll("[data-explode-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setExplodePercentage(Number(btn.getAttribute("data-explode-preset")));
+    });
+  });
+
+  // --- 8.2. STEP-BY-STEP ASSEMBLY MODE ---
+  const stepCounterBadge = document.getElementById("step-counter-badge");
+  const stepTitleEl = document.getElementById("step-title");
+  const stepDescEl = document.getElementById("step-desc");
+  const stepTipEl = document.getElementById("step-tip");
+  const stepDotBtns = document.querySelectorAll(".step-dot-btn");
+
+  function activateAssemblyStep(stepNum) {
+    const idx = Math.max(1, Math.min(7, stepNum));
+    state.currentStep = idx;
+    state.stepModeActive = true;
+    state.stepEntryProgress = 0.0;
+
+    const stepData = ASSEMBLY_STEPS[idx - 1];
+    stepCounterBadge.textContent = "Bước " + idx + " / 7";
+    stepTitleEl.textContent = stepData.title;
+    stepDescEl.textContent = stepData.desc;
+    stepTipEl.textContent = stepData.tip;
+
+    stepDotBtns.forEach(function (b) {
+      const s = Number(b.getAttribute("data-step"));
+      b.classList.toggle("completed", s < idx);
+      b.classList.toggle("current", s === idx);
+    });
+
+    if (idx === 7) {
+      state.layers.topPlate = true;
+      if (layerTopPlateCheckbox) layerTopPlateCheckbox.checked = true;
+    }
+
+    selectPartForInspection(stepData.focusPart);
+    setCameraPreset(stepData.camPreset);
+    updatePartVisibility();
+  }
+
+  document.getElementById("btn-step-prev").addEventListener("click", function () {
+    activateAssemblyStep(state.currentStep > 1 ? state.currentStep - 1 : 7);
+  });
+
+  document.getElementById("btn-step-next").addEventListener("click", function () {
+    activateAssemblyStep(state.currentStep < 7 ? state.currentStep + 1 : 1);
+  });
+
+  stepDotBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activateAssemblyStep(Number(btn.getAttribute("data-step")));
+    });
+  });
+
+  // --- 8.3. PART & PER-WIRE HOVER/CLICK INSPECTOR ---
+  const inspName = document.getElementById("insp-name");
+  const inspCadFile = document.getElementById("insp-cad-file");
+  const inspMaterial = document.getElementById("insp-material");
+  const inspMass = document.getElementById("insp-mass");
+  const inspDimensions = document.getElementById("insp-dimensions");
+  const inspCoords = document.getElementById("insp-coords");
+  const inspNote = document.getElementById("insp-note");
+  const inspAlt = document.getElementById("insp-alt");
+  const partChipBtns = document.querySelectorAll(".part-chip-btn");
+  const btnIsolatePart = document.getElementById("btn-isolate-part");
+
+  function applyHighlightToMeshes(partKey, specificWireMesh) {
+    pickableMeshes.forEach(function (mesh) {
+      if (!mesh.material || !mesh.material.emissive) return;
+      if (specificWireMesh && mesh === specificWireMesh) {
+        mesh.material.emissive.setHex(0xffffff);
+        mesh.material.emissiveIntensity = 0.55;
+      } else if (!specificWireMesh && mesh.userData.partKey === partKey) {
+        mesh.material.emissive.setHex(0x0ea5e9);
+        mesh.material.emissiveIntensity = 0.35;
+      } else {
+        mesh.material.emissive.setHex(0x000000);
+        mesh.material.emissiveIntensity = 0.0;
+      }
+    });
+  }
+
+  function displayWireMetaInInspector(wireMeta, partKey, wireMesh) {
+    state.selectedPartKey = partKey;
+    inspName.textContent = wireMeta.title;
+    inspCadFile.textContent = "Nhóm dây: " + wireMeta.group;
+    inspMaterial.textContent = wireMeta.colorLabel;
+    inspMass.textContent = wireMeta.endpoints;
+    inspDimensions.textContent = wireMeta.dimensions;
+    inspCoords.textContent = wireMeta.coords;
+    inspNote.innerHTML = "<strong>Ghi chú kỹ thuật:</strong> " + wireMeta.note;
+    inspAlt.innerHTML = "<strong>Chuẩn Pin-to-Pin V4:</strong> " + wireMeta.alt;
+
+    if (hudHintEl) {
+      hudHintEl.textContent = "⚡ " + wireMeta.title + " | " + wireMeta.endpoints;
+    }
+
+    partChipBtns.forEach(function (btn) {
+      btn.classList.toggle("selected", btn.getAttribute("data-part-key") === partKey);
+    });
+
+    applyHighlightToMeshes(partKey, wireMesh);
+  }
+
+  function selectPartForInspection(partKey) {
+    const info = PART_SPECS[partKey];
+    if (!info) return;
+    state.selectedPartKey = partKey;
+
+    inspName.textContent = info.name;
+    inspCadFile.textContent = info.cadFile;
+    inspMaterial.textContent = info.material;
+    inspMass.textContent = info.mass;
+    inspDimensions.textContent = info.dimensions;
+    inspCoords.textContent = info.coords;
+    inspNote.innerHTML = "<strong>Ghi chú kỹ thuật:</strong> " + info.note;
+    inspAlt.innerHTML = "<strong>Chuẩn Pin-to-Pin V4:</strong> " + info.alt;
+
+    partChipBtns.forEach(function (btn) {
+      btn.classList.toggle("selected", btn.getAttribute("data-part-key") === partKey);
+    });
+
+    applyHighlightToMeshes(partKey, null);
+    if (state.isolatedPartKey) {
+      state.isolatedPartKey = partKey;
+      updatePartVisibility();
+    }
+  }
+
+  partChipBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectPartForInspection(btn.getAttribute("data-part-key"));
+    });
+  });
+
+  btnIsolatePart.addEventListener("click", function () {
+    if (state.isolatedPartKey) {
+      state.isolatedPartKey = null;
+      btnIsolatePart.classList.remove("active");
+      btnIsolatePart.textContent = "Cô lập nhóm";
+    } else {
+      state.isolatedPartKey = state.selectedPartKey;
+      btnIsolatePart.classList.add("active");
+      btnIsolatePart.textContent = "Hiện lại toàn bộ";
+    }
+    updatePartVisibility();
+  });
+
+  // --- 8.4. LAYER VISIBILITY TOGGLES ---
+  function updatePartVisibility() {
+    const currentStepData = ASSEMBLY_STEPS[state.currentStep - 1];
+    const prevStepData = state.currentStep > 1 ? ASSEMBLY_STEPS[state.currentStep - 2] : null;
+    const prevGroups = prevStepData ? prevStepData.activeGroups : [];
+
+    animatedParts.forEach(function (item) {
+      const layerAllowed = state.layers[item.layerKey] !== false;
+      const isolateAllowed = !state.isolatedPartKey || item.partKey === state.isolatedPartKey;
+      let stepAllowed = true;
+
+      if (state.stepModeActive && !state.isolatedPartKey) {
+        stepAllowed = currentStepData.activeGroups.indexOf(item.stepGroup) !== -1;
+      }
+
+      item.obj.visible = layerAllowed && isolateAllowed && stepAllowed;
+      item.isNewInStep = state.stepModeActive &&
+        currentStepData.activeGroups.indexOf(item.stepGroup) !== -1 &&
+        prevGroups.indexOf(item.stepGroup) === -1;
+    });
+  }
+
+  document.querySelectorAll("[data-layer]").forEach(function (checkbox) {
+    checkbox.addEventListener("change", function () {
+      const layerKey = checkbox.getAttribute("data-layer");
+      state.layers[layerKey] = checkbox.checked;
+      updatePartVisibility();
+    });
+  });
+
+  document.getElementById("btn-show-all-layers").addEventListener("click", function () {
+    state.isolatedPartKey = null;
+    btnIsolatePart.classList.remove("active");
+    btnIsolatePart.textContent = "Cô lập nhóm";
+    document.querySelectorAll("[data-layer]").forEach(function (cb) {
+      cb.checked = true;
+      state.layers[cb.getAttribute("data-layer")] = true;
+    });
+    updatePartVisibility();
+  });
+
+  // --- 8.5. HEADER TOOLBAR ACTIONS ---
+  const btnSpinProps = document.getElementById("btn-spin-props");
+  btnSpinProps.addEventListener("click", function () {
+    state.spinProps = !state.spinProps;
+    btnSpinProps.setAttribute("aria-pressed", String(state.spinProps));
+    btnSpinProps.classList.toggle("btn-primary", state.spinProps);
+    btnSpinProps.textContent = state.spinProps ? "⟳ Quay thử Cánh 8\"" : "⏸ Đã dừng Cánh 8\"";
+  });
+
+  const btnToggleFittings = document.getElementById("btn-toggle-fittings");
+  btnToggleFittings.addEventListener("click", function () {
+    state.useCommercialFittings = !state.useCommercialFittings;
+    printedHubVisuals.forEach(function (g) {
+      g.visible = !state.useCommercialFittings;
+    });
+    commercialFittingVisuals.forEach(function (g) {
+      g.visible = state.useCommercialFittings;
+    });
+    btnToggleFittings.textContent = state.useCommercialFittings
+      ? "⇄ Phương án: Chữ T & Cùm Tiệm Điện Nước"
+      : "⇄ Phương án: Hub Đúc Liền V4";
+    btnToggleFittings.classList.toggle("active", state.useCommercialFittings);
+    selectPartForInspection("monoblock_hub");
+  });
+
+  const btnWireframe = document.getElementById("btn-wireframe");
+  btnWireframe.addEventListener("click", function () {
+    state.wireframe = !state.wireframe;
+    btnWireframe.setAttribute("aria-pressed", String(state.wireframe));
+    btnWireframe.classList.toggle("active", state.wireframe);
+    pickableMeshes.forEach(function (m) {
+      if (m.material) {
+        m.material.wireframe = state.wireframe;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-cam]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const camMode = btn.getAttribute("data-cam");
+      setCameraPreset(camMode);
+      if (camMode === "wiring_bay") {
+        selectPartForInspection("wire_i2c1_mpu");
+      } else if (camMode === "motor") {
+        selectPartForInspection("pvc_wire_slots");
+      }
+    });
+  });
+
+  // --- 9. POINTER ORBIT, ZOOM & 3D RAYCASTING (HOVER & CLICK WIRE INSPECTOR) ---
+  const raycaster = new THREE.Raycaster();
+  const pointerNDC = new THREE.Vector2();
+
+  function getVisiblePickableMeshes() {
+    return pickableMeshes.filter(function (m) {
+      let p = m;
+      while (p) {
+        if (p.visible === false) return false;
+        p = p.parent;
+      }
+      return true;
+    });
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    orbit.isDragging = true;
+    orbit.isPanning = e.button === 2 || e.shiftKey;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    orbit.dragDistance = 0;
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (orbit.isDragging) {
+      const dx = e.clientX - orbit.lastX;
+      const dy = e.clientY - orbit.lastY;
+      orbit.lastX = e.clientX;
+      orbit.lastY = e.clientY;
+      orbit.dragDistance += Math.hypot(dx, dy);
+
+      if (orbit.isPanning) {
+        orbit.desiredTarget.x -= dx * 0.45;
+        orbit.desiredTarget.y += dy * 0.45;
+      } else {
+        orbit.desiredTheta -= dx * 0.0075;
+        orbit.desiredPhi -= dy * 0.0075;
+      }
+      return;
+    }
+
+    // Hover Raycasting on 3D Wires when not dragging!
+    if (e.target === canvas) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(getVisiblePickableMeshes(), false);
+      if (hits.length > 0 && hits[0].object.userData.wireMeta) {
+        const hitMesh = hits[0].object;
+        canvas.style.cursor = "pointer";
+        if (state.hoveredMesh !== hitMesh) {
+          state.hoveredMesh = hitMesh;
+          displayWireMetaInInspector(hitMesh.userData.wireMeta, hitMesh.userData.partKey, hitMesh);
+        }
+      } else {
+        canvas.style.cursor = "grab";
+        if (state.hoveredMesh) {
+          state.hoveredMesh = null;
+        }
+      }
+    }
+  });
+
+  window.addEventListener("pointerup", function (e) {
+    if (!orbit.isDragging) return;
+    orbit.isDragging = false;
+
+    if (orbit.dragDistance < 6 && e.target === canvas) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(getVisiblePickableMeshes(), false);
+      if (hits.length > 0) {
+        const hitObj = hits[0].object;
+        if (hitObj.userData.wireMeta) {
+          displayWireMetaInInspector(hitObj.userData.wireMeta, hitObj.userData.partKey, hitObj);
+        } else if (hitObj.userData.partKey) {
+          selectPartForInspection(hitObj.userData.partKey);
+        }
+      }
+    }
+  });
+
+  canvas.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+  });
+
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    orbit.desiredRadius += e.deltaY * 0.35;
+  }, { passive: false });
+
+  // --- 10. RESIZE & MAIN ANIMATION LOOP ---
+  function handleResize() {
+    const w = canvas.clientWidth || canvas.parentElement.clientWidth;
+    const h = canvas.clientHeight || canvas.parentElement.clientHeight;
+    if (w > 0 && h > 0) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+  }
+
+  window.addEventListener("resize", handleResize);
+  handleResize();
+  selectPartForInspection("wire_i2c1_mpu");
+  updatePartVisibility();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * 0.14;
+    if (state.stepModeActive && state.stepEntryProgress < 1.0) {
+      state.stepEntryProgress = Math.min(1.0, state.stepEntryProgress + 0.035);
+    }
+
+    animatedParts.forEach(function (item) {
+      let factor = state.explodeCurrent;
+      if (state.stepModeActive) {
+        factor = item.isNewInStep ? (1.0 - state.stepEntryProgress) * 0.55 : 0.0;
+      }
+      item.obj.position.x = item.basePos.x + item.explodeVec.x * factor;
+      item.obj.position.y = item.basePos.y + item.explodeVec.y * factor;
+      item.obj.position.z = item.basePos.z + item.explodeVec.z * factor;
+    });
+
+    if (state.spinProps) {
+      spinningRotors.forEach(function (r) {
+        r.obj.rotation.z += r.dir * 0.14;
+      });
+    }
+
+    updateCameraTransform();
+    renderer.render(scene, camera);
+  }
+
+  animate();
+})();
+}
+
+(function bootThreeWithCdnFallback() {
+  if (typeof THREE !== "undefined") {
+    initDrone3DWorkbench();
+    return;
+  }
+
+  var fallbackCdns = [
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+    "https://unpkg.com/three@0.128.0/build/three.min.js"
+  ];
+
+  function tryNext(index) {
+    if (typeof THREE !== "undefined") {
+      initDrone3DWorkbench();
+      return;
+    }
+    if (index >= fallbackCdns.length) {
+      var vp = document.querySelector(".viewport-container");
+      if (vp) {
+        var box = document.createElement("div");
+        box.className = "cdn-error-banner";
+        box.setAttribute("role", "alert");
+        box.innerHTML =
+          "<h3>Không thể tải thư viện Three.js từ CDN</h3>" +
+          "<p>Vui lòng kiểm tra kết nối Internet để tải Three.js r128 (cdnjs / jsDelivr / unpkg) và tải lại trang.</p>";
+        vp.appendChild(box);
+      }
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = fallbackCdns[index];
+    s.onload = function () {
+      if (typeof THREE !== "undefined") {
+        initDrone3DWorkbench();
+      } else {
+        tryNext(index + 1);
+      }
+    };
+    s.onerror = function () {
+      tryNext(index + 1);
+    };
+    document.head.appendChild(s);
+  }
+
+  tryNext(0);
+})();
+  </script>
 </body>
 </html>
