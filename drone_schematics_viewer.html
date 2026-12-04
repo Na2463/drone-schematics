@@ -37,6 +37,71 @@
     overscroll-behavior: none;
   }
 
+  /* ==================== GLOBAL TOP NAVIGATION BAR (3 PAGES) ==================== */
+  .site-nav-bar {
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px 14px;
+    background: #060a12;
+    border-bottom: 1px solid #1e2d46;
+    z-index: 40;
+  }
+
+  .site-nav-brand {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #94a3b8;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .site-nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .site-nav-link {
+    text-decoration: none;
+    color: #cbd5e1;
+    background: #111c30;
+    border: 1px solid #263854;
+    border-radius: 7px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
+  }
+
+  .site-nav-link:hover {
+    color: #ffffff;
+    border-color: #38bdf8;
+    background: #1a2b49;
+  }
+
+  .site-nav-link:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  .site-nav-link.is-active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+
   /* ==================== TOP CONTROL BAR (ULTRA-COMPACT) ==================== */
   .top-header {
     flex-shrink: 0;
@@ -299,6 +364,7 @@
       overflow: visible;
       background: #090e17;
     }
+    .site-nav-bar,
     .top-header,
     .hud-hint {
       display: none !important;
@@ -325,6 +391,14 @@
 </style>
 </head>
 <body>
+  <nav class="site-nav-bar" aria-label="Điều hướng giữa 3 trang dự án Drone">
+    <span class="site-nav-brand">DRONE PROJECT HUB</span>
+    <div class="site-nav-links">
+      <a href="index.html" class="site-nav-link">Buồng lái BLE</a>
+      <a href="drone_schematics_viewer.html" class="site-nav-link is-active" aria-current="page">Sơ đồ mạch (2 bản)</a>
+      <a href="drone_8inch_3d.html" class="site-nav-link">Mô hình 3D 8-Inch</a>
+    </div>
+  </nav>
   <header class="top-header">
     <!-- HÀNG 1: CHUYỂN ĐỔI 2 BẢN VẼ (TABS) + ZOOM NHANH & IN PDF -->
     <div class="header-row-main">
