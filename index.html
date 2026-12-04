@@ -1,0 +1,4213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>STM32F411 BlackPill Cockpit &amp; BLE Test Dashboard</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-main: #070b12;
+    --bg-card: #0f172a;
+    --bg-elevated: #1e293b;
+    --bg-terminal: #05080f;
+    --border: #26354f;
+    --border-bright: #3b5278;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #38bdf8;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #c084fc;
+    --accent-teal: #2dd4bf;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.4;
+    overscroll-behavior-y: none;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 10px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* 1. COMPACT TOP HEADER */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #111c30 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: #082f49;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-subtitle {
+    margin: 1px 0 0 0;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-led-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 9px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  .pcb-led {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #475569;
+    transition: background-color 0.18s, box-shadow 0.18s, border-color 0.18s;
+    flex-shrink: 0;
+  }
+
+  .pcb-led.on {
+    background: #38bdf8;
+    border-color: #e0f2fe;
+    box-shadow: 0 0 12px #38bdf8, inset 0 0 4px #ffffff;
+  }
+
+  .led-cluster-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .led-cluster-state {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    min-width: 54px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+
+  .status-dot.connected {
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+  }
+
+  .status-dot.demo {
+    background: var(--accent-amber);
+    box-shadow: 0 0 10px var(--accent-amber);
+  }
+
+  .status-dot.connecting {
+    background: var(--accent-blue);
+    box-shadow: 0 0 10px var(--accent-blue);
+  }
+
+  .toolbar-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button[type="button"], button[type="submit"] {
+    appearance: none;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 0.14s, border-color 0.14s, transform 0.08s;
+  }
+
+  button[type="button"]:hover, button[type="submit"]:hover {
+    border-color: var(--accent-blue);
+    background: #26354f;
+  }
+
+  button[type="button"]:active, button[type="submit"]:active {
+    transform: translateY(1px);
+  }
+
+  button[type="button"]:focus-visible, button[type="submit"]:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  .btn-ble {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    border-color: #38bdf8;
+    color: #f0f9ff;
+  }
+
+  .btn-ble:hover {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  }
+
+  .btn-ble.disconnect {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    border-color: #f87171;
+  }
+
+  .btn-led-on {
+    background: #064e3b;
+    border-color: #22c55e;
+    color: #dcfce7;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  .btn-led-on:hover {
+    background: #047857;
+  }
+
+  .btn-led-off {
+    background: #3f1d28;
+    border-color: #f43f5e;
+    color: #ffe4e6;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  .btn-led-off:hover {
+    background: #881337;
+  }
+
+  button[aria-pressed="true"] {
+    background: #0c4a6e;
+    border-color: var(--accent-blue);
+    color: #e0f2fe;
+  }
+
+  #btn-demo-toggle[aria-pressed="true"] {
+    background: #422006;
+    border-color: var(--accent-amber);
+    color: #fef3c7;
+  }
+
+  /* 2. VIEW MODE SWITCHER BAR */
+  .view-nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+  }
+
+  .view-tabs-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .view-tab-btn {
+    padding: 7px 15px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+  }
+
+  .view-tab-btn[aria-pressed="true"] {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+  }
+
+  .nav-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  /* =========================================================================
+     MAIN COCKPIT STAGE:
+     - Default (mode-cockpit): Left column 58% (2 stacked sensor cards) | Right column 42% (Throttle Cockpit)
+     - mode-mpu: Full-width enlarged MPU-6050
+     - mode-tof: Full-width enlarged VL53L0X
+     ========================================================================= */
+  .cockpit-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .sensors-stack-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .throttle-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .cockpit-stage.mode-mpu,
+  .cockpit-stage.mode-tof {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-stage.mode-mpu .throttle-col,
+  .cockpit-stage.mode-mpu #panel-vl53,
+  .cockpit-stage.mode-tof .throttle-col,
+  .cockpit-stage.mode-tof #panel-mpu {
+    display: none;
+  }
+
+  @media (max-width: 1080px) {
+    .cockpit-stage {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .area-tag {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    color: var(--accent-blue);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+
+  .pin-hint {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .chip-btn {
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+    font-family: Consolas, monospace;
+    border-radius: 6px !important;
+  }
+
+  /* ==================== LEFT TOP: MPU-6050 ==================== */
+  .mpu-main-grid {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .cockpit-stage.mode-mpu .mpu-main-grid {
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .mpu-main-grid,
+    .cockpit-stage.mode-mpu .mpu-main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .horizon-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .horizon-svg {
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    border: 3px solid var(--border-bright);
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.75), 0 4px 14px rgba(0, 0, 0, 0.45);
+    background: #0b1324;
+    transition: width 0.2s, height 0.2s;
+  }
+
+  .cockpit-stage.mode-mpu .horizon-svg {
+    width: 310px;
+    height: 310px;
+  }
+
+  .angle-readouts-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .angle-big-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-box {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .metric-value {
+    font-family: Consolas, monospace;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+
+  .cockpit-stage.mode-mpu .metric-value {
+    font-size: 48px;
+  }
+
+  .roll-color { color: var(--accent-blue); }
+  .pitch-color { color: var(--accent-green); }
+
+  .axis-bar-track {
+    position: relative;
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .axis-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.08s linear, left 0.08s linear;
+  }
+
+  .minmax-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .mpu-extra-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .mini-stat-card {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mini-stat-label {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .mini-stat-val {
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* CHARTS */
+  .chart-panel {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 115px;
+    min-width: 0;
+  }
+
+  .cockpit-stage.mode-mpu .chart-canvas-wrap,
+  .cockpit-stage.mode-tof .chart-canvas-wrap {
+    height: 225px;
+  }
+
+  .realtime-chart-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+  }
+
+  /* ==================== LEFT BOTTOM: VL53L0X ==================== */
+  .tof-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 11px 15px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .tof-reading-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tof-number {
+    font-family: Consolas, monospace;
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--accent-purple);
+    line-height: 1;
+  }
+
+  .cockpit-stage.mode-tof .tof-number {
+    font-size: 70px;
+  }
+
+  .tof-unit {
+    font-family: Consolas, monospace;
+    font-size: 18px;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .tof-cm-pill {
+    font-family: Consolas, monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    padding: 3px 10px;
+    border-radius: 7px;
+  }
+
+  .tof-badge {
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+
+  .tof-badge.normal {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--accent-green);
+    color: #86efac;
+  }
+
+  .tof-badge.out-of-range {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: var(--accent-amber);
+    color: #fde68a;
+  }
+
+  .tof-badge.noise {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--accent-red);
+    color: #fecaca;
+  }
+
+  .tof-meter-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .tof-meter-track {
+    width: 100%;
+    height: 18px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border-bright);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .tof-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2dd4bf 0%, #38bdf8 55%, #c084fc 100%);
+    border-radius: 999px;
+    transition: width 0.1s ease-out, background 0.2s;
+  }
+
+  .tof-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .tof-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .tof-stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ==================== RIGHT COLUMN (42%): THROTTLE COCKPIT ==================== */
+  .cockpit-right-card {
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .flight-status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  @keyframes land-pulse {
+    0%, 100% {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+      color: #fef3c7;
+    }
+    50% {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: #92400e;
+      box-shadow: none;
+      color: #fcd34d;
+    }
+  }
+
+  .flight-state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .flight-state-badge.state-disarmed {
+    background: rgba(100, 116, 139, 0.2);
+    border: 1.5px solid #64748b;
+    color: #cbd5e1;
+  }
+
+  .flight-state-badge.state-armed {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1.5px solid #22c55e;
+    color: #86efac;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+  }
+
+  .flight-state-badge.state-landing {
+    border: 1.5px solid #fbbf24;
+    animation: land-pulse 0.85s ease-in-out infinite;
+  }
+
+  .ping-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+  }
+
+  .ping-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #334155;
+    transition: background-color 0.12s, box-shadow 0.12s, transform 0.12s;
+  }
+
+  .ping-dot.flash {
+    background: #2dd4bf;
+    box-shadow: 0 0 11px #2dd4bf;
+    transform: scale(1.22);
+  }
+
+  .throttle-layout-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 3 Safety Action Buttons */
+  .safety-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .arm-land-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-arm-large {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    border: 2px solid #34d399 !important;
+    color: #ecfdf5 !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-arm-large:hover {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  }
+
+  .btn-land-large {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+    border: 2px solid #fbbf24 !important;
+    color: #fffbeb !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+  }
+
+  .btn-land-large:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  }
+
+  .btn-disarm-huge {
+    width: 100%;
+    padding: 15px 18px !important;
+    font-size: 16.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.4px;
+    border-radius: 11px !important;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    border: 2px solid #f87171 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+  }
+
+  .btn-disarm-huge:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+    border-color: #fecaca !important;
+  }
+
+  .kbd-tag {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fee2e2;
+  }
+
+  /* VERTICAL THROTTLE LEVER (150px) + RIGHT CONTROLS COLUMN (minmax(0, 1fr)) */
+  .throttle-cockpit-body {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-areas: "lever controls";
+    gap: 20px;
+    align-items: stretch;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lever-column {
+    grid-area: lever;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #0a101d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .vertical-lever-assembly {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
+    height: 340px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .lever-ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    width: 30px;
+  }
+
+  .lever-track-wrap {
+    position: relative;
+    width: 48px;
+    height: 340px;
+    border-radius: 14px;
+    background: #0b1220;
+    border: 2px solid var(--border-bright);
+    box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.85);
+    cursor: ns-resize;
+    overflow: visible;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .lever-track-wrap:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 4px;
+  }
+
+  .lever-track-inner {
+    position: absolute;
+    inset: 5px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #0f172a;
+  }
+
+  /* Full green -> yellow -> red gradient clipped dynamically from top */
+  .lever-gradient-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #22c55e 0%, #84cc16 32%, #eab308 58%, #f97316 80%, #ef4444 100%);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.04s linear;
+  }
+
+  .lever-grid-marks {
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .lever-grid-line {
+    width: 100%;
+    height: 1px;
+    background: rgba(248, 250, 252, 0.24);
+  }
+
+  .lever-knob {
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    height: 32px;
+    bottom: calc(0% - 16px);
+    border-radius: 9px;
+    background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 48%, #475569 100%);
+    border: 2px solid #f8fafc;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    pointer-events: none;
+    transition: bottom 0.04s linear;
+  }
+
+  .lever-knob-rib {
+    width: 58%;
+    height: 2px;
+    border-radius: 2px;
+    background: #0f172a;
+  }
+
+  .lever-knob-glow {
+    width: 72%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  /* RIGHT COLUMN: 5 CLEAN STACKED CONTROL BOXES (ZERO OVERLAP) */
+  .finetune-column {
+    grid-area: controls;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* BOX 1: LARGE THROTTLE GAUGE + PWM US + SLIM PROGRESS BAR */
+  .throttle-gauge-box {
+    background: linear-gradient(135deg, #0b1325 0%, #101c33 100%);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .throttle-gauge-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: Consolas, monospace;
+  }
+
+  .throttle-cap-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .throttle-cap-big {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent-green);
+  }
+
+  .throttle-cap-sub {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .throttle-pwm-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    color: var(--accent-blue);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .throttle-bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #060a12;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .throttle-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
+    transition: width 0.05s linear;
+  }
+
+  .finetune-section {
+    background: #0c1322;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .finetune-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .num-input-form {
+    display: flex;
+    gap: 7px;
+  }
+
+  .num-throttle-input {
+    width: 92px;
+    flex: 1;
+    background: var(--bg-terminal);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text-primary);
+    font-family: Consolas, monospace;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+    touch-action: manipulation;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .btn-set-ga {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+    border-color: #38bdf8 !important;
+    color: #f0f9ff !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+
+  .step-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .btn-step-mini {
+    padding: 9px 4px !important;
+    font-family: Consolas, monospace;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+  }
+
+  .btn-preset-safe {
+    padding: 9px 4px !important;
+    font-family: Consolas, monospace;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+    background: #132238 !important;
+    border-color: #2dd4bf !important;
+    color: #99f6e4 !important;
+  }
+
+  .btn-preset-safe:hover {
+    background: #164e63 !important;
+  }
+
+  .btn-preset-zero {
+    background: #2b1822 !important;
+    border-color: #f43f5e !important;
+    color: #fecdd3 !important;
+  }
+
+  .btn-preset-zero:hover {
+    background: #4c1d2e !important;
+  }
+
+  /* BOX 5: SAFETY NOTE + COLLAPSIBLE <details> FOR INDIVIDUAL MOTORS (CLOSED BY DEFAULT) */
+  .safety-motors-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ind-motors-details {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .ind-motors-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #111c30;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ind-motors-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ind-motors-summary:hover {
+    background: #1a2944;
+  }
+
+  .ind-motors-summary::after {
+    content: "[Mở rộng ▼]";
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: var(--accent-blue);
+    flex-shrink: 0;
+  }
+
+  .ind-motors-details[open] .ind-motors-summary::after {
+    content: "[Thu gọn ▲]";
+  }
+
+  .ind-motors-body {
+    padding: 10px 10px 11px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .motor-mini-card {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .motor-mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+  }
+
+  .motor-mini-name {
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .motor-mini-val {
+    font-weight: 700;
+    color: var(--accent-blue);
+  }
+
+  input[type="range"].ind-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #1e293b;
+    border: 1px solid var(--border-bright);
+    border-radius: 999px;
+    cursor: pointer;
+    accent-color: var(--accent-blue);
+  }
+
+  input[type="range"].ind-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    border: 2px solid #e0f2fe;
+    cursor: pointer;
+  }
+
+  input[type="range"].ind-range::-moz-range-thumb {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    border: 2px solid #e0f2fe;
+    cursor: pointer;
+  }
+
+  /* ==================== BOTTOM COLLAPSIBLE SERIAL TERMINAL ==================== */
+  .terminal-card {
+    gap: 10px;
+  }
+
+  .terminal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .terminal-body[hidden] {
+    display: none !important;
+  }
+
+  .terminal-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .terminal-window {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    height: 185px;
+    overflow-y: auto;
+    padding: 9px 11px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .log-row {
+    display: flex;
+    gap: 10px;
+    word-break: break-all;
+    border-bottom: 1px dashed rgba(38, 53, 79, 0.4);
+    padding-bottom: 2px;
+  }
+
+  .terminal-window.filter-mpu .log-row:not([data-has-mpu="true"]) {
+    display: none;
+  }
+
+  .terminal-window.filter-tof .log-row:not([data-has-tof="true"]) {
+    display: none;
+  }
+
+  .log-time {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .log-dir {
+    font-weight: 700;
+    flex-shrink: 0;
+    width: 44px;
+  }
+
+  .log-dir.rx { color: var(--accent-green); }
+  .log-dir.tx { color: var(--accent-blue); }
+  .log-dir.sys { color: var(--accent-amber); }
+  .log-dir.err { color: var(--accent-red); }
+
+  .log-msg {
+    color: var(--text-primary);
+  }
+
+  .cmd-bar-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 210px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 7px 11px;
+    color: var(--text-primary);
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+  }
+
+  /* ==================== MOBILE HELPER ELEMENTS (HIDDEN ON DESKTOP) ==================== */
+  .mobile-header-status {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+  }
+
+  .hdr-flight-badge {
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .hdr-flight-badge.state-disarmed {
+    background: rgba(100, 116, 139, 0.25);
+    border: 1px solid #64748b;
+    color: #cbd5e1;
+  }
+
+  .hdr-flight-badge.state-armed {
+    background: rgba(34, 197, 94, 0.25);
+    border: 1px solid #22c55e;
+    color: #86efac;
+  }
+
+  .hdr-flight-badge.state-landing {
+    border: 1px solid #fbbf24;
+    animation: land-pulse 0.85s ease-in-out infinite;
+  }
+
+  .mobile-charts-toggle-row {
+    display: none;
+  }
+
+  .btn-mobile-charts-toggle {
+    width: 100%;
+    min-height: 36px;
+    font-size: 12px !important;
+    background: #111c30 !important;
+    border-color: var(--border-bright) !important;
+    color: var(--accent-blue) !important;
+  }
+
+  .mobile-sticky-disarm {
+    display: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .btn-mobile-disarm {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.5px;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    border: 2px solid #f87171 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+  }
+
+  .btn-mobile-disarm:active {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+    transform: scale(0.99);
+  }
+
+  /* =========================================================================
+     MOBILE PORTRAIT RESPONSIVE (<= 768px)
+     ========================================================================= */
+  @media (max-width: 768px) {
+    .app-shell {
+      padding: 6px 8px calc(80px + env(safe-area-inset-bottom, 0px));
+      gap: 6px;
+    }
+
+    /* 1. Compact 1-2 row Mobile Header */
+    .top-header {
+      padding: 7px 9px;
+      gap: 6px;
+      border-radius: 10px;
+    }
+
+    .brand-group {
+      display: none;
+    }
+
+    .header-controls {
+      width: 100%;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .header-controls .status-pill {
+      display: none;
+    }
+
+    .mobile-header-status {
+      display: inline-flex;
+      order: 2;
+      margin-left: auto;
+    }
+
+    .header-controls .toolbar-group {
+      order: 1;
+      gap: 5px;
+    }
+
+    .header-led-cluster {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      padding: 3px 8px;
+      gap: 6px;
+    }
+
+    .led-cluster-state {
+      min-width: 0;
+    }
+
+    #btn-ble-connect,
+    #btn-demo-toggle {
+      padding: 6px 9px !important;
+      font-size: 11.5px !important;
+      min-height: 36px;
+    }
+
+    /* Compact single-row View Tabs */
+    .view-nav-bar {
+      padding: 5px 7px;
+      gap: 5px;
+      border-radius: 9px;
+    }
+
+    .view-nav-bar > div:first-child {
+      width: 100%;
+    }
+
+    #view-mode-label,
+    .nav-meta {
+      display: none;
+    }
+
+    .view-tabs-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .view-tab-btn {
+      padding: 6px 4px !important;
+      font-size: 11px !important;
+      min-height: 36px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* 2. Top Tier: Compact 1-screen Summary HUD (Cockpit Mode) */
+    .cockpit-stage {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .sensors-stack-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+      gap: 6px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mobile-charts-toggle-row {
+      display: flex;
+      grid-column: 1 / -1;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 {
+      padding: 7px 8px;
+      gap: 5px;
+      border-radius: 10px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .card-header,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .card-header {
+      padding-bottom: 4px;
+      gap: 4px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .card-title,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .card-title,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .pin-hint,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .pin-hint,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #btn-reset-tof-stats,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #imu-tilt-status,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mpu-extra-stats,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .minmax-row,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .axis-bar-track,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-stats-grid,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-scale,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-meter-wrap > div:first-child {
+      display: none;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof):not(.show-mobile-charts) .chart-panel {
+      display: none;
+    }
+
+    .cockpit-stage.show-mobile-charts:not(.mode-mpu):not(.mode-tof) .sensors-stack-col {
+      grid-template-columns: 1fr;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mpu-main-grid {
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .horizon-svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .angle-big-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-box {
+      padding: 5px 5px;
+      gap: 2px;
+      border-radius: 7px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-label {
+      font-size: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-value {
+      font-size: 15px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-hero {
+      padding: 5px 6px;
+      gap: 4px;
+      flex-direction: column;
+      align-items: flex-start;
+      border-radius: 7px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-number {
+      font-size: 24px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-unit {
+      font-size: 12px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-cm-pill {
+      display: none;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-meter-track {
+      height: 8px;
+    }
+
+    /* 3. Bottom Tier: Thumb Control Zone (Lever Left + ARM/LAND/Numeric/Steps Right) */
+    #panel-throttle {
+      padding: 8px;
+      gap: 8px;
+      border-radius: 10px;
+    }
+
+    #panel-throttle > .card-header,
+    #panel-throttle > .flight-status-strip,
+    #btn-motor-disarm,
+    .safety-note-box,
+    .lever-caption-hint,
+    .num-input-hint {
+      display: none;
+    }
+
+    .throttle-layout-grid {
+      display: grid;
+      grid-template-columns: 98px minmax(0, 1fr);
+      grid-template-areas:
+        "lever safety"
+        "lever controls";
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .throttle-cockpit-body {
+      display: contents;
+    }
+
+    .safety-btn-stack {
+      grid-area: safety;
+    }
+
+    .lever-column {
+      grid-area: lever;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .vertical-lever-assembly {
+      height: 256px;
+      gap: 6px;
+    }
+
+    .lever-ticks {
+      width: 24px;
+      font-size: 10px;
+    }
+
+    .lever-track-wrap {
+      width: 48px;
+      height: 256px;
+    }
+
+    .arm-land-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-arm-large,
+    .btn-land-large {
+      min-height: 44px;
+      padding: 8px 6px !important;
+      font-size: 12px !important;
+      line-height: 1.15;
+    }
+
+    .finetune-column {
+      grid-area: controls;
+      gap: 7px;
+      justify-content: flex-start;
+    }
+
+    .throttle-gauge-box {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    .throttle-cap-big {
+      font-size: 26px;
+    }
+
+    .throttle-cap-sub {
+      font-size: 13px;
+    }
+
+    .throttle-pwm-badge {
+      font-size: 14px;
+      padding: 3px 8px;
+    }
+
+    .finetune-section {
+      padding: 7px 8px;
+      gap: 5px;
+      border-radius: 9px;
+    }
+
+    .finetune-title {
+      font-size: 10.5px;
+    }
+
+    .num-throttle-input {
+      min-height: 44px;
+      width: 64px;
+      font-size: 16px;
+      padding: 6px;
+    }
+
+    .btn-set-ga {
+      min-height: 44px;
+      padding: 6px 10px !important;
+      font-size: 12.5px !important;
+    }
+
+    .step-grid-4 {
+      grid-template-columns: repeat(4, minmax(44px, 1fr));
+      gap: 5px;
+    }
+
+    .btn-step-mini,
+    .btn-preset-safe {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 2px !important;
+      font-size: 13.5px !important;
+    }
+
+    .ind-motors-body {
+      grid-template-columns: 1fr;
+    }
+
+    .terminal-card {
+      padding: 9px 10px;
+    }
+
+    .terminal-card .card-title {
+      font-size: 13.5px;
+    }
+
+    /* Sticky Bottom Red Emergency DISARM (>= 52px) */
+    .mobile-sticky-disarm {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999;
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+      background: rgba(7, 11, 18, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(248, 113, 113, 0.45);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  @media (max-width: 374px) {
+    .throttle-layout-grid {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .step-grid-4 {
+      grid-template-columns: repeat(2, minmax(44px, 1fr));
+    }
+  }
+
+  /* =========================================================================
+     MOBILE LANDSCAPE RC HANDHELD MODE (orientation: landscape & max-height: 520px)
+     100dvh, zero vertical scroll, Left 50% (MPU top / VL53 bottom) | Right 50% (Lever far right)
+     ========================================================================= */
+  @media (orientation: landscape) and (max-height: 520px) {
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      max-width: 100%;
+      overflow: hidden;
+      padding: 4px calc(8px + env(safe-area-inset-right, 0px)) 4px calc(8px + env(safe-area-inset-left, 0px));
+      gap: 4px;
+    }
+
+    /* Ultra-slim 1-row RC Header */
+    .top-header {
+      padding: 4px 8px;
+      gap: 6px;
+      border-radius: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .brand-group,
+    .header-controls .status-pill,
+    .led-cluster-label,
+    .led-cluster-state {
+      display: none;
+    }
+
+    .header-controls {
+      width: 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .header-controls .toolbar-group {
+      order: 1;
+      flex-wrap: nowrap;
+      gap: 5px;
+    }
+
+    .header-led-cluster {
+      order: 2;
+      width: auto;
+      padding: 2px 6px;
+      gap: 4px;
+    }
+
+    .mobile-header-status {
+      display: inline-flex;
+      order: 3;
+      margin-left: auto;
+    }
+
+    #btn-ble-connect,
+    #btn-demo-toggle {
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+      min-height: 28px;
+    }
+
+    .btn-led-on,
+    .btn-led-off {
+      padding: 2px 7px !important;
+      font-size: 10.5px !important;
+      min-height: 24px;
+    }
+
+    /* Slim single-row View Tabs */
+    .view-nav-bar {
+      padding: 3px 8px;
+      gap: 6px;
+      border-radius: 8px;
+    }
+
+    #view-mode-label,
+    .nav-meta {
+      display: none;
+    }
+
+    .view-nav-bar > div:first-child {
+      width: 100%;
+    }
+
+    .view-tabs-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .view-tab-btn {
+      padding: 3px 8px !important;
+      font-size: 11px !important;
+      min-height: 26px;
+    }
+
+    /* 2-Column 50% / 50% RC Cockpit Stage filling remaining 100dvh */
+    .cockpit-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .cockpit-stage.mode-mpu,
+    .cockpit-stage.mode-tof {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+    }
+
+    /* Left 50%: 2 stacked compact sensor boxes (MPU top | VL53 bottom) */
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .sensors-stack-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mobile-charts-toggle-row,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .chart-panel,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mpu-extra-stats,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-stats-grid,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .minmax-row,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-scale,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-meter-wrap > div:first-child,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .pin-hint,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .pin-hint,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .card-title,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .card-title,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #btn-reset-tof-stats,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #imu-tilt-status {
+      display: none !important;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 {
+      padding: 6px 8px;
+      gap: 4px;
+      min-height: 0;
+      overflow: hidden;
+      justify-content: space-between;
+      border-radius: 9px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-mpu .card-header,
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) #panel-vl53 .card-header {
+      padding-bottom: 3px;
+      gap: 4px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .mpu-main-grid {
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 8px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .horizon-svg {
+      width: 72px;
+      height: 72px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .angle-big-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-box {
+      padding: 5px 7px;
+      gap: 2px;
+      border-radius: 7px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-label {
+      font-size: 9.5px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .metric-value {
+      font-size: 18px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .axis-bar-track {
+      display: block;
+      height: 5px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-hero {
+      padding: 4px 8px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-radius: 7px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-number {
+      font-size: 26px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-unit {
+      font-size: 13px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-cm-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+
+    .cockpit-stage:not(.mode-mpu):not(.mode-tof) .tof-meter-track {
+      height: 10px;
+    }
+
+    /* Right 50%: RC Controls on Left + Vertical Throttle Lever on FAR RIGHT EDGE */
+    .throttle-col {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #panel-throttle {
+      height: 100%;
+      padding: 6px 8px;
+      gap: 4px;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 9px;
+    }
+
+    #panel-throttle > .card-header,
+    #panel-throttle > .flight-status-strip,
+    .safety-motors-box,
+    .safety-note-box,
+    .lever-caption-hint,
+    .num-input-hint,
+    .preset-safe-section,
+    .terminal-card,
+    .mobile-sticky-disarm {
+      display: none !important;
+    }
+
+    .throttle-layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "safety lever"
+        "controls lever";
+      gap: 6px;
+      height: 100%;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .throttle-cockpit-body {
+      display: contents;
+    }
+
+    /* Far Right Edge: Vertical Throttle Lever under Right Thumb */
+    .lever-column {
+      grid-area: lever;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 5px;
+      gap: 4px;
+      height: 100%;
+      min-height: 0;
+      justify-content: center;
+    }
+
+    .vertical-lever-assembly {
+      flex: 1;
+      height: 100%;
+      min-height: 140px;
+      gap: 5px;
+    }
+
+    .lever-ticks {
+      width: 20px;
+      font-size: 9px;
+    }
+
+    .lever-track-wrap {
+      width: 46px;
+      height: 100%;
+    }
+
+    /* Left of Lever: ARM / LAND / DISARM + Gauge + Numeric + Fine-Tune */
+    .safety-btn-stack {
+      grid-area: safety;
+      gap: 5px;
+    }
+
+    .arm-land-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-arm-large,
+    .btn-land-large {
+      min-height: 34px;
+      padding: 4px 6px !important;
+      font-size: 11px !important;
+      border-radius: 8px !important;
+    }
+
+    #btn-motor-disarm {
+      display: inline-flex !important;
+      min-height: 36px;
+      padding: 5px 10px !important;
+      font-size: 12.5px !important;
+      border-radius: 9px !important;
+    }
+
+    #btn-motor-disarm .kbd-tag {
+      display: none;
+    }
+
+    .finetune-column {
+      grid-area: controls;
+      gap: 4px;
+      min-height: 0;
+      justify-content: space-between;
+    }
+
+    .throttle-gauge-box {
+      padding: 4px 7px;
+      gap: 4px;
+      border-radius: 8px;
+    }
+
+    .throttle-cap-big {
+      font-size: 20px;
+    }
+
+    .throttle-cap-sub {
+      font-size: 11px;
+    }
+
+    .throttle-pwm-badge {
+      font-size: 12px;
+      padding: 2px 7px;
+    }
+
+    .throttle-bar-track {
+      height: 5px;
+    }
+
+    .finetune-section {
+      padding: 5px 7px;
+      gap: 4px;
+      border-radius: 8px;
+    }
+
+    .finetune-title {
+      font-size: 9.5px;
+    }
+
+    .num-throttle-input {
+      min-height: 36px;
+      width: 60px;
+      font-size: 15px;
+      padding: 4px 6px;
+    }
+
+    .btn-set-ga {
+      min-height: 36px;
+      padding: 4px 10px !important;
+      font-size: 12px !important;
+    }
+
+    .step-grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .btn-step-mini {
+      min-width: 0;
+      min-height: 38px;
+      padding: 4px 2px !important;
+      font-size: 12.5px !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 1. THANH HEADER TRÊN CÙNG (GỌN GÀNG + CỤM LED PC13 + KẾT NỐI BLE) -->
+  <header class="top-header">
+    <div class="brand-group">
+      <div class="brand-badge" aria-hidden="true">BLE</div>
+      <div>
+        <h1 class="brand-title">STM32F411 BlackPill — Buồng lái Drone &amp; Test Cảm biến BLE</h1>
+        <p class="brand-subtitle">Web Bluetooth API (0xFFE0 / 0xFFE1 · PING 500ms) · MPU-6050 (I2C1) · VL53L0X (I2C2) · TIM3 4× ESC</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="header-led-cluster" aria-label="Điều khiển nhanh LED PC13">
+        <div id="pcb-led-indicator" class="pcb-led" aria-hidden="true"></div>
+        <span class="led-cluster-label">LED PC13:</span>
+        <span id="led-state-text" class="led-cluster-state">TẮT ('0')</span>
+        <button type="button" id="btn-send-1" class="btn-led-on">Bật '1'</button>
+        <button type="button" id="btn-send-0" class="btn-led-off">Tắt '0'</button>
+      </div>
+
+      <div class="status-pill" role="status" aria-live="polite">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Chưa kết nối</span>
+      </div>
+
+      <div class="mobile-header-status" aria-label="Trạng thái nhịp tim PING và trạng thái bay">
+        <span id="hdr-ping-dot" class="ping-dot" title="Nhịp tim PING 500ms" aria-hidden="true"></span>
+        <span id="hdr-flight-badge" class="hdr-flight-badge state-disarmed">DISARMED</span>
+      </div>
+
+      <span id="conn-toolbar-label" class="sr-only">Điều khiển kết nối Bluetooth và Giả lập</span>
+      <div class="toolbar-group" role="toolbar" aria-labelledby="conn-toolbar-label">
+        <button type="button" id="btn-ble-connect" class="btn-ble">
+          <span id="btn-ble-text">Kết nối Bluetooth (BLE)</span>
+        </button>
+        <button type="button" id="btn-demo-toggle" aria-pressed="false">
+          Chế độ Giả lập (Demo)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. THANH CHUYỂN TAB (BUỒNG LÁI MẶC ĐỊNH + XEM PHÓNG TO RIÊNG TỪNG CẢM BIẾN) -->
+  <nav class="view-nav-bar" aria-label="Chế độ hiển thị buồng lái và cảm biến">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span id="view-mode-label" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">CHẾ ĐỘ XEM:</span>
+      <div class="view-tabs-group" role="toolbar" aria-labelledby="view-mode-label" id="view-mode-toolbar">
+        <button type="button" class="view-tab-btn" data-view-mode="cockpit" aria-pressed="true">
+          1. Buồng lái (Cảm biến + Cần gạt ga)
+        </button>
+        <button type="button" class="view-tab-btn" data-view-mode="mpu" aria-pressed="false">
+          2. Chỉ xem MPU-6050
+        </button>
+        <button type="button" class="view-tab-btn" data-view-mode="tof" aria-pressed="false">
+          3. Chỉ xem VL53L0X
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-meta">
+      <span id="ble-char-badge" class="area-tag" style="color: var(--accent-teal);">GATT: 0xFFE0 / 0xFFE1</span>
+      <span id="fps-counter-text">Tốc độ mẫu: 0 Hz</span>
+    </div>
+  </nav>
+
+  <!-- 3. KHU VỰC BUỒNG LÁI CHÍNH (CỘT TRÁI 58% CẢM BIẾN 2 TẦNG | CỘT PHẢI 42% CẦN GẠT GA) -->
+  <main id="cockpit-stage" class="cockpit-stage">
+    <!-- CỘT BÊN TRÁI (58%): XẾP DỌC 2 TẦNG (TRÊN: MPU-6050 | DƯỚI: VL53L0X) -->
+    <div class="sensors-stack-col">
+      <!-- TẦNG TRÊN: MPU-6050 -->
+      <section id="panel-mpu" class="card" aria-labelledby="mpu-panel-title">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="area-tag">MPU-6050</span>
+            <h2 id="mpu-panel-title" class="card-title">Góc nghiêng &amp; Chân trời Nhân tạo</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="pin-hint">I2C1: PB6/PB7 (0x68)</span>
+            <button type="button" id="btn-zero-imu" class="chip-btn">Đặt gốc 0°</button>
+          </div>
+        </div>
+
+        <div class="mpu-main-grid">
+          <div class="horizon-box">
+            <svg class="horizon-svg" viewBox="-110 -110 220 220" aria-label="Đồng hồ đường chân trời nhân tạo hiển thị góc Roll và Pitch">
+              <defs>
+                <clipPath id="horizon-clip">
+                  <circle cx="0" cy="0" r="100"/>
+                </clipPath>
+                <linearGradient id="sky-grad" x1="0" y1="-1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#0369a1"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+                <linearGradient id="ground-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#854d0e"/>
+                  <stop offset="100%" stop-color="#422006"/>
+                </linearGradient>
+              </defs>
+
+              <g clip-path="url(#horizon-clip)">
+                <g id="horizon-moving-group" transform="rotate(0) translate(0, 0)">
+                  <rect x="-260" y="-300" width="520" height="300" fill="url(#sky-grad)"/>
+                  <rect x="-260" y="0" width="520" height="300" fill="url(#ground-grad)"/>
+                  <line x1="-240" y1="0" x2="240" y2="0" stroke="#f8fafc" stroke-width="2.8"/>
+                  <line x1="-40" y1="-48" x2="40" y2="-48" stroke="#e2e8f0" stroke-width="1.6"/>
+                  <text x="46" y="-44" fill="#f8fafc" font-size="9.5" font-family="Consolas" font-weight="700">+30°</text>
+                  <line x1="-28" y1="-24" x2="28" y2="-24" stroke="#e2e8f0" stroke-width="1.5"/>
+                  <text x="34" y="-20" fill="#f8fafc" font-size="9.5" font-family="Consolas" font-weight="700">+15°</text>
+                  <line x1="-18" y1="-12" x2="18" y2="-12" stroke="#e2e8f0" stroke-width="1.1"/>
+                  <line x1="-18" y1="12" x2="18" y2="12" stroke="#e2e8f0" stroke-width="1.1"/>
+                  <line x1="-28" y1="24" x2="28" y2="24" stroke="#e2e8f0" stroke-width="1.5"/>
+                  <text x="34" y="28" fill="#f8fafc" font-size="9.5" font-family="Consolas" font-weight="700">-15°</text>
+                  <line x1="-40" y1="48" x2="40" y2="48" stroke="#e2e8f0" stroke-width="1.6"/>
+                  <text x="46" y="52" fill="#f8fafc" font-size="9.5" font-family="Consolas" font-weight="700">-30°</text>
+                </g>
+              </g>
+
+              <circle cx="0" cy="0" r="100" fill="none" stroke="#475569" stroke-width="3.5"/>
+              <path d="M -54 0 L -18 0 L -11 9 M 54 0 L 18 0 L 11 9" fill="none" stroke="#facc15" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="4.5" fill="#facc15"/>
+              <polygon points="0,-98 -5,-88 5,-88" fill="#facc15"/>
+            </svg>
+            <span id="imu-tilt-status" style="font-size: 11.5px; font-weight: 700; color: var(--accent-green);">
+              Cân bằng phẳng
+            </span>
+          </div>
+
+          <div class="angle-readouts-col">
+            <div class="angle-big-grid">
+              <div class="metric-box">
+                <span class="metric-label">ROLL (Trái/Phải)</span>
+                <div id="roll-val" class="metric-value roll-color">+0.0°</div>
+                <div class="axis-bar-track">
+                  <div id="roll-bar" class="axis-bar-fill" style="background: var(--accent-blue);"></div>
+                </div>
+                <div class="minmax-row">
+                  <span id="roll-min-text">Min: 0.0°</span>
+                  <span id="roll-max-text">Max: 0.0°</span>
+                </div>
+              </div>
+
+              <div class="metric-box">
+                <span class="metric-label">PITCH (Chúi/Ngửa)</span>
+                <div id="pitch-val" class="metric-value pitch-color">+0.0°</div>
+                <div class="axis-bar-track">
+                  <div id="pitch-bar" class="axis-bar-fill" style="background: var(--accent-green);"></div>
+                </div>
+                <div class="minmax-row">
+                  <span id="pitch-min-text">Min: 0.0°</span>
+                  <span id="pitch-max-text">Max: 0.0°</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mpu-extra-stats">
+              <div class="mini-stat-card">
+                <span class="mini-stat-label">Nghiêng tổng hợp</span>
+                <span id="total-tilt-val" class="mini-stat-val">0.0°</span>
+              </div>
+              <div class="mini-stat-card">
+                <span class="mini-stat-label">Offset (R / P)</span>
+                <span id="imu-offset-val" class="mini-stat-val">0.0° / 0.0°</span>
+              </div>
+              <div class="mini-stat-card">
+                <span class="mini-stat-label">Mẫu IMU nhận</span>
+                <span id="imu-count-val" class="mini-stat-val">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-header">
+            <span style="font-weight: 700; color: var(--text-primary);">Biểu đồ Roll &amp; Pitch (-60° đến +60°)</span>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background: var(--accent-blue);"></i>Roll (°)</span>
+              <span><i class="legend-dot" style="background: var(--accent-green);"></i>Pitch (°)</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="imu-chart-canvas" class="realtime-chart-canvas" aria-label="Biểu đồ đường thời gian thực của góc Roll và Pitch"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TẦNG DƯỚI: VL53L0X -->
+      <section id="panel-vl53" class="card" aria-labelledby="vl53-panel-title">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="area-tag" style="color: var(--accent-purple);">VL53L0X</span>
+            <h2 id="vl53-panel-title" class="card-title">Khoảng cách Laser ToF (Đo độ cao)</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="pin-hint">I2C2: PB10/PB3 (0x29)</span>
+            <button type="button" id="btn-reset-tof-stats" class="chip-btn">Reset thống kê</button>
+          </div>
+        </div>
+
+        <div class="tof-hero">
+          <div class="tof-reading-group">
+            <span id="tof-val" class="tof-number">0</span>
+            <span class="tof-unit">mm</span>
+            <span id="tof-cm-text" class="tof-cm-pill">0.0 cm</span>
+          </div>
+          <span id="tof-status-badge" class="tof-badge normal">Chờ dữ liệu...</span>
+        </div>
+
+        <div class="tof-meter-wrap">
+          <div style="display: flex; justify-content: space-between; font-size: 11.5px;">
+            <span style="color: var(--text-secondary); font-weight: 700;">Thanh đo độ cao (0 – 1500 mm)</span>
+            <span style="font-family: Consolas, monospace; color: var(--text-secondary);">20mm: Nhiễu | &gt;=8190: Vượt tầm</span>
+          </div>
+          <div class="tof-meter-track" role="progressbar" aria-label="Khoảng cách VL53L0X từ 0 đến 1500 mm" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="tof-progressbar">
+            <div id="tof-meter-fill" class="tof-meter-fill"></div>
+          </div>
+          <div class="tof-scale">
+            <span>0</span>
+            <span>300</span>
+            <span>600</span>
+            <span>900</span>
+            <span>1200</span>
+            <span>1500 mm</span>
+          </div>
+        </div>
+
+        <div class="tof-stats-grid">
+          <div class="mini-stat-card">
+            <span class="mini-stat-label">Min</span>
+            <span id="tof-min-val" class="mini-stat-val" style="color: var(--accent-teal);">-- mm</span>
+          </div>
+          <div class="mini-stat-card">
+            <span class="mini-stat-label">Max</span>
+            <span id="tof-max-val" class="mini-stat-val" style="color: var(--accent-blue);">-- mm</span>
+          </div>
+          <div class="mini-stat-card">
+            <span class="mini-stat-label">Trung bình</span>
+            <span id="tof-avg-val" class="mini-stat-val" style="color: var(--accent-purple);">-- mm</span>
+          </div>
+          <div class="mini-stat-card">
+            <span class="mini-stat-label">Hợp lệ / Nhiễu</span>
+            <span id="tof-count-val" class="mini-stat-val">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-header">
+            <span style="font-weight: 700; color: var(--text-primary);">Biểu đồ Khoảng cách Laser ToF (0 – 1500 mm)</span>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background: var(--accent-purple);"></i>Khoảng cách (mm)</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="tof-chart-canvas" class="realtime-chart-canvas" aria-label="Biểu đồ lịch sử khoảng cách VL53L0X theo thời gian thực"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <div class="mobile-charts-toggle-row">
+        <button type="button" id="btn-mobile-charts-toggle" class="btn-mobile-charts-toggle" aria-expanded="false">
+          Mở biểu đồ (Roll/Pitch &amp; VL53L0X) ▼
+        </button>
+      </div>
+    </div>
+
+    <!-- CỘT BÊN PHẢI (42%): BẢNG ĐIỀU KHIỂN GA 100 CẤP + CẦN GẠT GA DỌC -->
+    <aside class="throttle-col" aria-labelledby="cockpit-throttle-title">
+      <section id="panel-throttle" class="card cockpit-right-card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="area-tag" style="color: var(--accent-amber);">TIM3 · 100 CẤP</span>
+            <h2 id="cockpit-throttle-title" class="card-title">Bảng Điều Khiển Ga &amp; An Toàn</h2>
+          </div>
+          <span class="pin-hint">M1(A6)·M2(A7)·M3(B0)·M4(B1)</span>
+        </div>
+
+        <!-- Cụm trạng thái nổi bật + Chấm đèn nháy nhịp tim PING -->
+        <div class="flight-status-strip">
+          <span id="flight-state-badge" class="flight-state-badge state-disarmed" role="status" aria-live="polite">
+            DISARMED
+          </span>
+          <div class="ping-indicator" title="Nhịp tim tự động gửi PING\n mỗi 500ms khi kết nối BLE">
+            <span id="ping-dot" class="ping-dot" aria-hidden="true"></span>
+            <span id="ping-text">PING: Chờ BLE</span>
+          </div>
+        </div>
+
+        <!-- Cụm điều khiển: Desktop xếp dọc; Mobile Portrait cần ga trái + nút phải; Mobile Landscape cần ga mép phải -->
+        <div class="throttle-layout-grid">
+          <!-- 3 Nút lớn: ARM / TỰ HẠ CÁNH (LAND) / DISARM (Khẩn cấp - Space) -->
+          <div class="safety-btn-stack">
+            <div class="arm-land-row">
+              <button type="button" id="btn-motor-arm" class="btn-arm-large">
+                ARM (Mở khóa)
+              </button>
+              <button type="button" id="btn-motor-land" class="btn-land-large">
+                TỰ HẠ CÁNH (LAND)
+              </button>
+            </div>
+            <button type="button" id="btn-motor-disarm" class="btn-disarm-huge">
+              <span>DISARM (Dừng khẩn cấp)</span>
+              <span class="kbd-tag">Phím tắt: Space</span>
+            </button>
+          </div>
+
+          <!-- Khung điều khiển 2 cột cố định: Trái 150px (Cần gạt ga dọc thuần div) | Phải minmax(0,1fr) (5 hộp xếp dọc) -->
+          <div class="throttle-cockpit-body">
+            <!-- CỘT TRÁI (150px): CHỈ CHỨA CẦN GẠT GA DỌC THUẦN DIV -->
+            <div class="lever-column">
+              <div class="vertical-lever-assembly">
+                <div class="lever-ticks" aria-hidden="true">
+                  <span>100</span>
+                  <span>80</span>
+                  <span>60</span>
+                  <span>40</span>
+                  <span>20</span>
+                  <span>0</span>
+                </div>
+
+                <div id="vertical-lever-track" class="lever-track-wrap" role="slider" tabindex="0" aria-label="Cần gạt ga dọc từ 0 đến 100 cấp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Cấp 0 trên 100 (1000 microgiây)" title="Kéo LÊN tăng ga (0→100), kéo XUỐNG giảm về 0">
+                  <div class="lever-track-inner">
+                    <div id="lever-gradient-fill" class="lever-gradient-fill"></div>
+                  </div>
+                  <div class="lever-grid-marks" aria-hidden="true">
+                    <div class="lever-grid-line"></div>
+                    <div class="lever-grid-line"></div>
+                    <div class="lever-grid-line"></div>
+                    <div class="lever-grid-line"></div>
+                    <div class="lever-grid-line"></div>
+                    <div class="lever-grid-line"></div>
+                  </div>
+                  <div id="lever-knob" class="lever-knob" aria-hidden="true">
+                    <span class="lever-knob-rib"></span>
+                    <span id="lever-knob-glow" class="lever-knob-glow"></span>
+                    <span class="lever-knob-rib"></span>
+                  </div>
+                </div>
+              </div>
+
+              <span class="lever-caption-hint" style="font-family: Consolas, monospace; font-size: 11px; color: var(--text-secondary); text-align: center;">
+                Kéo LÊN tăng · GA,&lt;cấp&gt;\n
+              </span>
+            </div>
+
+            <!-- CỘT PHẢI (minmax(0, 1fr)): 5 HỘP XẾP DỌC SẠCH SẼ -->
+            <div class="finetune-column">
+              <!-- Hộp 1: Đồng hồ cỡ lớn cấp ga (0 / 100) + xung PWM (1000 µs) + thanh tiến trình ngang mảnh -->
+              <div class="throttle-gauge-box">
+                <div class="throttle-gauge-top">
+                  <div class="throttle-cap-readout">
+                    <span id="master-level-text" class="throttle-cap-big">0</span>
+                    <span class="throttle-cap-sub">/ 100</span>
+                  </div>
+                  <span id="master-pwm-text" class="throttle-pwm-badge">1000 µs</span>
+                </div>
+                <div class="throttle-bar-track" role="progressbar" aria-label="Mức ga hiện tại từ 0 đến 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="throttle-bar-progressbar">
+                  <div id="throttle-bar-fill" class="throttle-bar-fill"></div>
+                </div>
+              </div>
+
+              <!-- Hộp 2: Ô nhập thẳng cấp độ (0 - 100) + nút Đặt ga (hỗ trợ Enter) -->
+              <div class="finetune-section">
+                <label for="throttle-num-input" class="finetune-title">Nhập thẳng cấp độ (0 – 100)</label>
+                <form id="throttle-num-form" class="num-input-form">
+                  <input type="number" id="throttle-num-input" class="num-throttle-input" min="0" max="100" step="1" value="0" inputmode="numeric">
+                  <button type="submit" id="btn-set-ga" class="btn-set-ga">Đặt ga</button>
+                </form>
+                <span class="num-input-hint" style="font-size: 11px; color: var(--text-muted);">Gõ số rồi nhấn Enter để đồng bộ cần gạt &amp; gửi lệnh GA.</span>
+              </div>
+
+              <!-- Hộp 3: Cụm 4 nút tăng / giảm nhanh [-5][-1][+1][+5] -->
+              <div class="finetune-section">
+                <span class="finetune-title">Tăng / Giảm nhanh</span>
+                <div class="step-grid-4">
+                  <button type="button" class="btn-step-mini" data-throttle-delta="-5">-5</button>
+                  <button type="button" class="btn-step-mini" data-throttle-delta="-1">-1</button>
+                  <button type="button" class="btn-step-mini" data-throttle-delta="1">+1</button>
+                  <button type="button" class="btn-step-mini" data-throttle-delta="5">+5</button>
+                </div>
+              </div>
+
+              <!-- Hộp 4: Cụm 4 nút chọn nhanh mức an toàn [0][15][30][50] -->
+              <div class="finetune-section preset-safe-section">
+                <span class="finetune-title">Chọn nhanh mức an toàn</span>
+                <div class="step-grid-4">
+                  <button type="button" class="btn-preset-safe btn-preset-zero" data-throttle-preset="0">0</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="15">15</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="30">30</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="50">50</button>
+                </div>
+              </div>
+
+              <!-- Hộp 5: Lưu ý an toàn + <details> đóng mặc định test lẻ 4 motor M1..M4 -->
+              <div class="safety-motors-box">
+                <div class="safety-note-box" style="font-size: 11.5px; color: #fde68a; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 8px 10px;">
+                  <strong>Lưu ý an toàn:</strong> Tháo cánh quạt khi thử trên bàn. Nhấn <strong>Space</strong> bất cứ lúc nào để <strong>DISARM</strong>!
+                </div>
+
+                <details id="ind-motors-details" class="ind-motors-details">
+                  <summary class="ind-motors-summary">
+                    <span>Test lẻ 4 motor M1(A6), M2(A7), M3(B0), M4(B1)</span>
+                  </summary>
+
+                  <div id="ind-motors-body" class="ind-motors-body">
+                    <div class="motor-mini-card">
+                      <div class="motor-mini-top">
+                        <label for="motor-slider-1" class="motor-mini-name">M1 (A6 · CCW)</label>
+                        <span id="motor-val-1" class="motor-mini-val">0 (1000µs)</span>
+                      </div>
+                      <input type="range" id="motor-slider-1" class="ind-range" data-motor-id="1" min="0" max="100" step="1" value="0" aria-valuetext="Motor M1 cấp 0 (1000 microgiây)">
+                    </div>
+
+                    <div class="motor-mini-card">
+                      <div class="motor-mini-top">
+                        <label for="motor-slider-2" class="motor-mini-name">M2 (A7 · CW)</label>
+                        <span id="motor-val-2" class="motor-mini-val">0 (1000µs)</span>
+                      </div>
+                      <input type="range" id="motor-slider-2" class="ind-range" data-motor-id="2" min="0" max="100" step="1" value="0" aria-valuetext="Motor M2 cấp 0 (1000 microgiây)">
+                    </div>
+
+                    <div class="motor-mini-card">
+                      <div class="motor-mini-top">
+                        <label for="motor-slider-3" class="motor-mini-name">M3 (B0 · CW)</label>
+                        <span id="motor-val-3" class="motor-mini-val">0 (1000µs)</span>
+                      </div>
+                      <input type="range" id="motor-slider-3" class="ind-range" data-motor-id="3" min="0" max="100" step="1" value="0" aria-valuetext="Motor M3 cấp 0 (1000 microgiây)">
+                    </div>
+
+                    <div class="motor-mini-card">
+                      <div class="motor-mini-top">
+                        <label for="motor-slider-4" class="motor-mini-name">M4 (B1 · CCW)</label>
+                        <span id="motor-val-4" class="motor-mini-val">0 (1000µs)</span>
+                      </div>
+                      <input type="range" id="motor-slider-4" class="ind-range" data-motor-id="4" min="0" max="100" step="1" value="0" aria-valuetext="Motor M4 cấp 0 (1000 microgiây)">
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- 4. KHUNG SERIAL TERMINAL THU GỌN Ở DƯỚI CÙNG -->
+  <section class="card terminal-card" aria-labelledby="term-panel-title">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <span class="area-tag">SERIAL TERMINAL</span>
+        <h2 id="term-panel-title" class="card-title">Nhật ký dữ liệu BLE &amp; Gửi lệnh tùy chỉnh</h2>
+        <span id="rx-stats-text" class="pin-hint">Đã nhận: 0 dòng | 0 byte</span>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" id="btn-toggle-terminal" aria-expanded="false" aria-pressed="true" aria-controls="terminal-body">
+          Mở rộng Terminal
+        </button>
+      </div>
+    </div>
+
+    <div id="terminal-body" class="terminal-body" hidden>
+      <div class="terminal-controls-row">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span id="log-filter-label" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Lọc nhanh Log:</span>
+          <div class="toolbar-group" role="toolbar" aria-labelledby="log-filter-label" id="log-filter-toolbar">
+            <button type="button" class="chip-btn" data-log-filter="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="chip-btn" data-log-filter="mpu" aria-pressed="false">Chỉ MPU-6050</button>
+            <button type="button" class="chip-btn" data-log-filter="tof" aria-pressed="false">Chỉ VL53L0X</button>
+          </div>
+        </div>
+
+        <span id="term-action-label" class="sr-only">Thao tác Serial Terminal</span>
+        <div class="toolbar-group" role="toolbar" aria-labelledby="term-action-label">
+          <button type="button" id="btn-pause-scroll" class="chip-btn" aria-pressed="false">Tạm dừng cuộn</button>
+          <button type="button" id="btn-clear-log" class="chip-btn">Xóa log</button>
+          <button type="button" id="btn-export-log" class="chip-btn">Tải Log (.txt)</button>
+        </div>
+      </div>
+
+      <div id="terminal-window" class="terminal-window" tabindex="0" role="log" aria-label="Nhật ký truyền nhận dữ liệu Bluetooth"></div>
+
+      <form id="custom-cmd-form" class="cmd-bar-form">
+        <label for="custom-cmd-input" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">
+          Lệnh gửi STM32:
+        </label>
+        <input type="text" id="custom-cmd-input" class="cmd-input" placeholder="Nhập lệnh ('1', '0', ARM, LAND, DISARM, GA,15...)" autocomplete="off">
+        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); cursor: pointer;">
+          <input type="checkbox" id="chk-append-newline">
+          Thêm \n
+        </label>
+        <button type="submit" id="btn-send-custom">Gửi lệnh</button>
+
+        <div class="toolbar-group" style="margin-left: 4px;">
+          <button type="button" class="chip-btn" data-quick-cmd="1">1 (LED ON)</button>
+          <button type="button" class="chip-btn" data-quick-cmd="0">0 (LED OFF)</button>
+          <button type="button" class="chip-btn" data-quick-cmd="PING\n">PING</button>
+        </div>
+        <span id="tx-counter-text" class="pin-hint" style="margin-left: auto;">Đã gửi: 0 gói</span>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- NÚT DỪNG KHẨN CẤP CỐ ĐỊNH MÉP DƯỚI CHO ĐIỆN THOẠI DỌC (MIN-HEIGHT >= 54px) -->
+<div id="mobile-sticky-disarm" class="mobile-sticky-disarm">
+  <button type="button" id="btn-mobile-disarm" class="btn-mobile-disarm">
+    DISARM (DỪNG KHẨN CẤP)
+  </button>
+</div>
+
+<script>
+(() => {
+  const BLE_SERVICE_FFE0 = 0xFFE0;
+  const BLE_CHAR_FFE1    = 0xFFE1;
+  const BLE_SERVICE_NUS  = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const PING_INTERVAL_MS = 500;
+
+  let bleDevice = null;
+  let bleServer = null;
+  let notifyCharacteristic = null;
+  let writeCharacteristic  = null;
+  let bleWriteQueue = Promise.resolve();
+
+  let pingIntervalId = null;
+  let pingFlashTimer = null;
+  let pingCount = 0;
+
+  let rxLineBuffer = "";
+  let rxFlushTimer = null;
+  const textDecoder = new TextDecoder("utf-8", { fatal: false });
+  const textEncoder = new TextEncoder();
+
+  let pauseAutoScroll   = false;
+  let terminalCollapsed = true;
+  let currentLogFilter  = "all";
+  let demoIntervalId    = null;
+  let demoStep          = 0;
+
+  let currentMasterCap  = 0;
+  let isDraggingLever   = false;
+  let isTouchDragging   = false;
+  let activeTouchId     = null;
+  let mobileChartsOpen  = false;
+
+  let rollOffset   = 0;
+  let pitchOffset  = 0;
+  let lastRawRoll  = 0;
+  let lastRawPitch = 0;
+  let rollMin      = Infinity;
+  let rollMax      = -Infinity;
+  let pitchMin     = Infinity;
+  let pitchMax     = -Infinity;
+  let imuSampleCount = 0;
+
+  let tofMinValid   = Infinity;
+  let tofMaxValid   = -Infinity;
+  let tofSumValid   = 0;
+  let tofValidCount = 0;
+  let tofNoiseCount = 0;
+
+  let rxLineCount   = 0;
+  let rxByteCount   = 0;
+  let txPacketCount = 0;
+  let sampleWindowCount = 0;
+
+  const CHART_POINTS = 60;
+  const rollHistory  = new Array(CHART_POINTS).fill(0);
+  const pitchHistory = new Array(CHART_POINTS).fill(0);
+  const tofHistory   = new Array(CHART_POINTS).fill(0);
+
+  // DOM References
+  const statusDot         = document.getElementById("status-dot");
+  const statusText        = document.getElementById("status-text");
+  const btnBleConnect     = document.getElementById("btn-ble-connect");
+  const btnBleText        = document.getElementById("btn-ble-text");
+  const btnDemoToggle     = document.getElementById("btn-demo-toggle");
+  const bleCharBadge      = document.getElementById("ble-char-badge");
+  const fpsCounterText    = document.getElementById("fps-counter-text");
+
+  const pcbLedIndicator   = document.getElementById("pcb-led-indicator");
+  const ledStateText      = document.getElementById("led-state-text");
+  const btnSend1          = document.getElementById("btn-send-1");
+  const btnSend0          = document.getElementById("btn-send-0");
+
+  const cockpitStage      = document.getElementById("cockpit-stage");
+  const viewTabBtns       = Array.from(document.querySelectorAll("#view-mode-toolbar button[data-view-mode]"));
+
+  // MPU-6050 Elements
+  const rollValEl         = document.getElementById("roll-val");
+  const pitchValEl        = document.getElementById("pitch-val");
+  const rollBarEl         = document.getElementById("roll-bar");
+  const pitchBarEl        = document.getElementById("pitch-bar");
+  const rollMinText       = document.getElementById("roll-min-text");
+  const rollMaxText       = document.getElementById("roll-max-text");
+  const pitchMinText      = document.getElementById("pitch-min-text");
+  const pitchMaxText      = document.getElementById("pitch-max-text");
+  const totalTiltVal      = document.getElementById("total-tilt-val");
+  const imuOffsetVal      = document.getElementById("imu-offset-val");
+  const imuCountVal       = document.getElementById("imu-count-val");
+  const imuTiltStatus     = document.getElementById("imu-tilt-status");
+  const horizonGroup      = document.getElementById("horizon-moving-group");
+  const btnZeroImu        = document.getElementById("btn-zero-imu");
+  const imuChartCanvas    = document.getElementById("imu-chart-canvas");
+
+  // VL53L0X Elements
+  const tofValEl          = document.getElementById("tof-val");
+  const tofStatusBadge    = document.getElementById("tof-status-badge");
+  const tofMeterFill      = document.getElementById("tof-meter-fill");
+  const tofProgressbar    = document.getElementById("tof-progressbar");
+  const tofCmText         = document.getElementById("tof-cm-text");
+  const tofMinVal         = document.getElementById("tof-min-val");
+  const tofMaxVal         = document.getElementById("tof-max-val");
+  const tofAvgVal         = document.getElementById("tof-avg-val");
+  const tofCountVal       = document.getElementById("tof-count-val");
+  const btnResetTofStats  = document.getElementById("btn-reset-tof-stats");
+  const tofChartCanvas    = document.getElementById("tof-chart-canvas");
+
+  // Cockpit Throttle & Safety Elements
+  const flightStateBadge     = document.getElementById("flight-state-badge");
+  const pingDot              = document.getElementById("ping-dot");
+  const pingText             = document.getElementById("ping-text");
+  const hdrPingDot           = document.getElementById("hdr-ping-dot");
+  const hdrFlightBadge       = document.getElementById("hdr-flight-badge");
+  const btnMobileDisarm      = document.getElementById("btn-mobile-disarm");
+  const btnMobileChartsToggle = document.getElementById("btn-mobile-charts-toggle");
+  const btnMotorArm          = document.getElementById("btn-motor-arm");
+  const btnMotorLand         = document.getElementById("btn-motor-land");
+  const btnMotorDisarm       = document.getElementById("btn-motor-disarm");
+  const verticalLeverTrack   = document.getElementById("vertical-lever-track");
+  const leverGradientFill    = document.getElementById("lever-gradient-fill");
+  const leverKnob            = document.getElementById("lever-knob");
+  const leverKnobGlow        = document.getElementById("lever-knob-glow");
+  const masterLevelText      = document.getElementById("master-level-text");
+  const masterPwmText        = document.getElementById("master-pwm-text");
+  const throttleBarFill      = document.getElementById("throttle-bar-fill");
+  const throttleBarProgressbar = document.getElementById("throttle-bar-progressbar");
+  const throttleNumForm      = document.getElementById("throttle-num-form");
+  const throttleNumInput     = document.getElementById("throttle-num-input");
+  const stepDeltaBtns        = Array.from(document.querySelectorAll("button[data-throttle-delta]"));
+  const safePresetBtns       = Array.from(document.querySelectorAll("button[data-throttle-preset]"));
+  const indMotorSliders      = Array.from(document.querySelectorAll("input[data-motor-id]"));
+
+  // Serial Terminal Elements
+  const btnToggleTerminal = document.getElementById("btn-toggle-terminal");
+  const terminalBody      = document.getElementById("terminal-body");
+  const terminalWindow    = document.getElementById("terminal-window");
+  const logFilterBtns     = Array.from(document.querySelectorAll("#log-filter-toolbar button[data-log-filter]"));
+  const btnPauseScroll    = document.getElementById("btn-pause-scroll");
+  const btnClearLog       = document.getElementById("btn-clear-log");
+  const btnExportLog      = document.getElementById("btn-export-log");
+  const rxStatsText       = document.getElementById("rx-stats-text");
+  const customCmdForm     = document.getElementById("custom-cmd-form");
+  const customCmdInput    = document.getElementById("custom-cmd-input");
+  const chkAppendNewline  = document.getElementById("chk-append-newline");
+  const txCounterText     = document.getElementById("tx-counter-text");
+
+  setInterval(() => {
+    fpsCounterText.textContent = `Tốc độ mẫu: ${sampleWindowCount} Hz`;
+    sampleWindowCount = 0;
+  }, 1000);
+
+  function formatTimestamp() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    const ms = String(now.getMilliseconds()).padStart(3, "0");
+    return `${hh}:${mm}:${ss}.${ms}`;
+  }
+
+  function appendLog(direction, message, tags = { mpu: false, tof: false }) {
+    const row = document.createElement("div");
+    row.className = "log-row";
+    if (tags.mpu) row.setAttribute("data-has-mpu", "true");
+    if (tags.tof) row.setAttribute("data-has-tof", "true");
+
+    const timeSpan = document.createElement("span");
+    timeSpan.className = "log-time";
+    timeSpan.textContent = `[${formatTimestamp()}]`;
+
+    const dirSpan = document.createElement("span");
+    dirSpan.className = `log-dir ${direction.toLowerCase()}`;
+    dirSpan.textContent = direction === "RX" ? "RX <-" : (direction === "TX" ? "TX ->" : direction);
+
+    const msgSpan = document.createElement("span");
+    msgSpan.className = "log-msg";
+    msgSpan.textContent = message;
+
+    row.appendChild(timeSpan);
+    row.appendChild(dirSpan);
+    row.appendChild(msgSpan);
+    terminalWindow.appendChild(row);
+
+    while (terminalWindow.children.length > 400) {
+      terminalWindow.removeChild(terminalWindow.firstChild);
+    }
+
+    if (!pauseAutoScroll) {
+      terminalWindow.scrollTop = terminalWindow.scrollHeight;
+    }
+  }
+
+  function setConnectionStatus(state, label) {
+    statusDot.className = "status-dot";
+    if (state === "connected") {
+      statusDot.classList.add("connected");
+      btnBleText.textContent = "Ngắt kết nối";
+      btnBleConnect.classList.add("disconnect");
+    } else if (state === "demo") {
+      statusDot.classList.add("demo");
+      btnBleText.textContent = "Kết nối Bluetooth (BLE)";
+      btnBleConnect.classList.remove("disconnect");
+    } else if (state === "connecting") {
+      statusDot.classList.add("connecting");
+      btnBleText.textContent = "Đang kết nối...";
+    } else {
+      btnBleText.textContent = "Kết nối Bluetooth (BLE)";
+      btnBleConnect.classList.remove("disconnect");
+    }
+    statusText.textContent = label;
+  }
+
+  function setLedUiState(isOn, shortNote) {
+    pcbLedIndicator.classList.toggle("on", isOn);
+    ledStateText.textContent = isOn ? `SÁNG (${shortNote})` : `TẮT (${shortNote})`;
+    ledStateText.style.color = isOn ? "var(--accent-blue)" : "var(--text-secondary)";
+  }
+
+  /* ==================== HEARTBEAT PING (500ms) ==================== */
+  function flashPingDot(isDemo) {
+    pingCount++;
+    pingDot.classList.add("flash");
+    if (hdrPingDot) hdrPingDot.classList.add("flash");
+    pingText.textContent = isDemo ? `PING Demo #${pingCount}` : `PING 500ms (#${pingCount})`;
+    if (pingFlashTimer) clearTimeout(pingFlashTimer);
+    pingFlashTimer = setTimeout(() => {
+      pingDot.classList.remove("flash");
+      if (hdrPingDot) hdrPingDot.classList.remove("flash");
+    }, 170);
+  }
+
+  function startPingHeartbeat(isDemoMode = false) {
+    stopPingHeartbeat();
+    pingCount = 0;
+    const firePing = () => {
+      if (isDemoMode) {
+        if (!demoIntervalId) return;
+        flashPingDot(true);
+      } else {
+        if (!bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected || !writeCharacteristic) {
+          stopPingHeartbeat();
+          return;
+        }
+        flashPingDot(false);
+        sendBlePayload("PING\n", { silentLog: true });
+      }
+    };
+    firePing();
+    pingIntervalId = setInterval(firePing, PING_INTERVAL_MS);
+  }
+
+  function stopPingHeartbeat() {
+    if (pingIntervalId) {
+      clearInterval(pingIntervalId);
+      pingIntervalId = null;
+    }
+    if (pingFlashTimer) {
+      clearTimeout(pingFlashTimer);
+      pingFlashTimer = null;
+    }
+    pingDot.classList.remove("flash");
+    if (hdrPingDot) hdrPingDot.classList.remove("flash");
+    pingText.textContent = "PING: Chờ BLE";
+  }
+
+  /* ==================== FLIGHT STATE BADGE ==================== */
+  function setFlightStateUi(state) {
+    flightStateBadge.className = "flight-state-badge";
+    if (hdrFlightBadge) hdrFlightBadge.className = "hdr-flight-badge";
+    if (state === "armed") {
+      flightStateBadge.classList.add("state-armed");
+      flightStateBadge.textContent = "ARMED";
+      if (hdrFlightBadge) {
+        hdrFlightBadge.classList.add("state-armed");
+        hdrFlightBadge.textContent = "ARMED";
+      }
+    } else if (state === "landing") {
+      flightStateBadge.classList.add("state-landing");
+      flightStateBadge.textContent = "ĐANG TỰ HẠ CÁNH";
+      if (hdrFlightBadge) {
+        hdrFlightBadge.classList.add("state-landing");
+        hdrFlightBadge.textContent = "TỰ HẠ CÁNH";
+      }
+    } else {
+      flightStateBadge.classList.add("state-disarmed");
+      flightStateBadge.textContent = "DISARMED";
+      if (hdrFlightBadge) {
+        hdrFlightBadge.classList.add("state-disarmed");
+        hdrFlightBadge.textContent = "DISARMED";
+      }
+    }
+  }
+
+  /* ==================== MPU-6050 DISPLAY ==================== */
+  function updateAxisBar(barEl, deg) {
+    const clamped = Math.max(-60, Math.min(60, deg));
+    const pct = (Math.abs(clamped) / 60) * 50;
+    barEl.style.width = `${pct.toFixed(1)}%`;
+    barEl.style.left = clamped >= 0 ? "50%" : `${(50 - pct).toFixed(1)}%`;
+  }
+
+  /* ==================== HIGH-DPI CANVAS CHARTS (NO SQUASHED TEXT) ==================== */
+  const chartMetrics = {
+    imu: { width: 0, height: 115, dpr: 1 },
+    tof: { width: 0, height: 115, dpr: 1 }
+  };
+
+  function getChartTargetHeight() {
+    if (cockpitStage.classList.contains("mode-mpu") || cockpitStage.classList.contains("mode-tof")) {
+      return 225;
+    }
+    return 115;
+  }
+
+  function resizeSingleCanvas(canvas, key) {
+    if (!canvas || !canvas.parentElement) return false;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width < 10) return false;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const targetHeight = getChartTargetHeight();
+    const cssW = Math.floor(rect.width);
+    const pxW  = Math.floor(rect.width * dpr);
+    const pxH  = Math.floor(targetHeight * dpr);
+
+    if (canvas.width !== pxW || canvas.height !== pxH) {
+      canvas.width = pxW;
+      canvas.height = pxH;
+    }
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${targetHeight}px`;
+
+    chartMetrics[key].width = rect.width;
+    chartMetrics[key].height = targetHeight;
+    chartMetrics[key].dpr = dpr;
+    return true;
+  }
+
+  function syncChartCanvases() {
+    if (resizeSingleCanvas(imuChartCanvas, "imu")) {
+      renderImuChart();
+    }
+    if (resizeSingleCanvas(tofChartCanvas, "tof")) {
+      renderTofChart();
+    }
+  }
+
+  function renderImuChart() {
+    if (!imuChartCanvas) return;
+    if (chartMetrics.imu.width < 10) {
+      if (!resizeSingleCanvas(imuChartCanvas, "imu")) return;
+    }
+    const { width: w, height: h, dpr } = chartMetrics.imu;
+    const ctx = imuChartCanvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle dark canvas background
+    ctx.fillStyle = "#060b14";
+    ctx.fillRect(0, 0, w, h);
+
+    const padLeft = 44;
+    const padRight = 8;
+    const padTop = 10;
+    const padBottom = 10;
+    const plotW = Math.max(10, w - padLeft - padRight);
+    const plotH = Math.max(10, h - padTop - padBottom);
+    const valToY = (deg) => {
+      const clamped = Math.max(-60, Math.min(60, deg));
+      return padTop + ((60 - clamped) / 120) * plotH;
+    };
+
+    // Grid lines & crisp proportional labels (+45°, 0°, -45°)
+    ctx.font = "600 11px Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    const levels = [
+      { deg: 45,  label: "+45°", color: "#1e293b", textColor: "#94a3b8", dashed: false },
+      { deg: 0,   label: "0°",   color: "#334155", textColor: "#cbd5e1", dashed: true  },
+      { deg: -45, label: "-45°", color: "#1e293b", textColor: "#94a3b8", dashed: false }
+    ];
+
+    for (const lv of levels) {
+      const y = Math.round(valToY(lv.deg)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = lv.color;
+      ctx.lineWidth = lv.deg === 0 ? 1.25 : 1;
+      if (lv.dashed) ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(w - padRight, y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = lv.textColor;
+      ctx.fillText(lv.label, padLeft - 6, y);
+    }
+
+    // Plot helper
+    const drawSeries = (arr, color) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = padLeft + (i / (CHART_POINTS - 1)) * plotW;
+        const y = valToY(arr[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawSeries(rollHistory, "#38bdf8");
+    drawSeries(pitchHistory, "#22c55e");
+  }
+
+  function renderTofChart() {
+    if (!tofChartCanvas) return;
+    if (chartMetrics.tof.width < 10) {
+      if (!resizeSingleCanvas(tofChartCanvas, "tof")) return;
+    }
+    const { width: w, height: h, dpr } = chartMetrics.tof;
+    const ctx = tofChartCanvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = "#060b14";
+    ctx.fillRect(0, 0, w, h);
+
+    const padLeft = 56;
+    const padRight = 8;
+    const padTop = 10;
+    const padBottom = 10;
+    const plotW = Math.max(10, w - padLeft - padRight);
+    const plotH = Math.max(10, h - padTop - padBottom);
+    const valToY = (mm) => {
+      const clamped = Math.max(0, Math.min(1500, mm));
+      return padTop + ((1500 - clamped) / 1500) * plotH;
+    };
+
+    ctx.font = "600 11px Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    const levels = [
+      { mm: 1500, label: "1500 mm", color: "#1e293b", textColor: "#94a3b8" },
+      { mm: 1000, label: "1000 mm", color: "#1e293b", textColor: "#64748b" },
+      { mm: 500,  label: "500 mm",  color: "#1e293b", textColor: "#64748b" },
+      { mm: 0,    label: "0 mm",    color: "#334155", textColor: "#cbd5e1" }
+    ];
+
+    for (const lv of levels) {
+      const y = Math.round(valToY(lv.mm)) + 0.5;
+      ctx.strokeStyle = lv.color;
+      ctx.lineWidth = lv.mm === 0 ? 1.25 : 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(w - padRight, y);
+      ctx.stroke();
+
+      ctx.fillStyle = lv.textColor;
+      ctx.fillText(lv.label, padLeft - 6, y);
+    }
+
+    // Soft area fill under curve
+    const baseY = valToY(0);
+    const areaGrad = ctx.createLinearGradient(0, padTop, 0, baseY);
+    areaGrad.addColorStop(0, "rgba(192, 132, 252, 0.28)");
+    areaGrad.addColorStop(1, "rgba(192, 132, 252, 0.02)");
+
+    ctx.beginPath();
+    for (let i = 0; i < tofHistory.length; i++) {
+      const x = padLeft + (i / (CHART_POINTS - 1)) * plotW;
+      const y = valToY(tofHistory[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(padLeft + plotW, baseY);
+    ctx.lineTo(padLeft, baseY);
+    ctx.closePath();
+    ctx.fillStyle = areaGrad;
+    ctx.fill();
+
+    // Crisp curve line
+    ctx.strokeStyle = "#c084fc";
+    ctx.lineWidth = 2.3;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < tofHistory.length; i++) {
+      const x = padLeft + (i / (CHART_POINTS - 1)) * plotW;
+      const y = valToY(tofHistory[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function updateImuDisplay(rawRoll, rawPitch) {
+    lastRawRoll = rawRoll;
+    lastRawPitch = rawPitch;
+    const roll = rawRoll - rollOffset;
+    const pitch = rawPitch - pitchOffset;
+
+    imuSampleCount++;
+    if (roll < rollMin) rollMin = roll;
+    if (roll > rollMax) rollMax = roll;
+    if (pitch < pitchMin) pitchMin = pitch;
+    if (pitch > pitchMax) pitchMax = pitch;
+
+    rollValEl.textContent = `${roll >= 0 ? "+" : ""}${roll.toFixed(1)}°`;
+    pitchValEl.textContent = `${pitch >= 0 ? "+" : ""}${pitch.toFixed(1)}°`;
+    rollMinText.textContent = `Min: ${rollMin.toFixed(1)}°`;
+    rollMaxText.textContent = `Max: ${rollMax.toFixed(1)}°`;
+    pitchMinText.textContent = `Min: ${pitchMin.toFixed(1)}°`;
+    pitchMaxText.textContent = `Max: ${pitchMax.toFixed(1)}°`;
+
+    totalTiltVal.textContent = `${Math.hypot(roll, pitch).toFixed(1)}°`;
+    imuCountVal.textContent = String(imuSampleCount);
+
+    updateAxisBar(rollBarEl, roll);
+    updateAxisBar(pitchBarEl, pitch);
+
+    const pitchShiftPx = Math.max(-62, Math.min(62, pitch * 1.6));
+    horizonGroup.setAttribute("transform", `rotate(${(-roll).toFixed(1)}) translate(0, ${pitchShiftPx.toFixed(1)})`);
+
+    const maxTilt = Math.max(Math.abs(roll), Math.abs(pitch));
+    if (maxTilt > 45) {
+      imuTiltStatus.textContent = "Cảnh báo: Nghiêng lớn (>45°)";
+      imuTiltStatus.style.color = "var(--accent-red)";
+    } else if (maxTilt > 15) {
+      imuTiltStatus.textContent = "Đang nghiêng";
+      imuTiltStatus.style.color = "var(--accent-amber)";
+    } else {
+      imuTiltStatus.textContent = "Cân bằng phẳng";
+      imuTiltStatus.style.color = "var(--accent-green)";
+    }
+
+    rollHistory.push(roll);
+    if (rollHistory.length > CHART_POINTS) rollHistory.shift();
+    pitchHistory.push(pitch);
+    if (pitchHistory.length > CHART_POINTS) pitchHistory.shift();
+    renderImuChart();
+  }
+
+  /* ==================== VL53L0X DISPLAY ==================== */
+  function updateTofDisplay(mmValue) {
+    const mm = Math.round(mmValue);
+    tofValEl.textContent = String(mm);
+    tofStatusBadge.className = "tof-badge";
+
+    let meterPct = 0;
+    let sparkMm = 0;
+
+    if (mm >= 8190) {
+      tofStatusBadge.classList.add("out-of-range");
+      tofStatusBadge.textContent = "Vượt tầm (>2m)";
+      tofCmText.textContent = "> 200.0 cm";
+      meterPct = 100;
+      sparkMm = 1500;
+      tofMeterFill.style.background = "linear-gradient(90deg, #f59e0b, #ef4444)";
+    } else if (mm === 20 || mm <= 20) {
+      tofNoiseCount++;
+      tofStatusBadge.classList.add("noise");
+      tofStatusBadge.textContent = "Nhiễu (20mm)";
+      tofCmText.textContent = `${(mm / 10).toFixed(1)} cm`;
+      meterPct = (Math.max(0, mm) / 1500) * 100;
+      sparkMm = 20;
+      tofMeterFill.style.background = "#ef4444";
+    } else {
+      tofValidCount++;
+      tofSumValid += mm;
+      if (mm < tofMinValid) tofMinValid = mm;
+      if (mm > tofMaxValid) tofMaxValid = mm;
+
+      tofStatusBadge.classList.add("normal");
+      tofStatusBadge.textContent = "Ổn định";
+      tofCmText.textContent = `${(mm / 10).toFixed(1)} cm`;
+      meterPct = Math.min(100, (mm / 1500) * 100);
+      sparkMm = Math.min(1500, mm);
+      tofMeterFill.style.background = "linear-gradient(90deg, #2dd4bf 0%, #38bdf8 55%, #c084fc 100%)";
+
+      tofMinVal.textContent = `${tofMinValid} mm`;
+      tofMaxVal.textContent = `${tofMaxValid} mm`;
+      tofAvgVal.textContent = `${Math.round(tofSumValid / tofValidCount)} mm`;
+    }
+
+    tofCountVal.textContent = `${tofValidCount} / ${tofNoiseCount}`;
+    tofMeterFill.style.width = `${meterPct.toFixed(1)}%`;
+    tofProgressbar.setAttribute("aria-valuenow", String(Math.min(1500, Math.max(0, mm))));
+
+    tofHistory.push(sparkMm);
+    if (tofHistory.length > CHART_POINTS) tofHistory.shift();
+    renderTofChart();
+  }
+
+  /* ==================== BLE LINE BUFFER & REGEX PARSER ==================== */
+  function parseIncomingLine(rawLine) {
+    const line = rawLine.trim();
+    if (!line) return;
+
+    rxLineCount++;
+    sampleWindowCount++;
+    rxStatsText.textContent = `Đã nhận: ${rxLineCount} dòng | ${rxByteCount} byte`;
+
+    let hasMpu = false;
+    let hasTof = false;
+
+    const rpMatch = line.match(/Roll\s*[:=]\s*([+-]?\d+(?:\.\d+)?).*?Pitch\s*[:=]\s*([+-]?\d+(?:\.\d+)?)/i);
+    if (rpMatch) {
+      const r = parseFloat(rpMatch[1]);
+      const p = parseFloat(rpMatch[2]);
+      if (!Number.isNaN(r) && !Number.isNaN(p)) {
+        hasMpu = true;
+        updateImuDisplay(r, p);
+      }
+    }
+
+    const tofMatch = line.match(/Kho(?:a|ả)ng\s*c(?:a|á)ch\s*[:=]\s*([+-]?\d+(?:\.\d+)?)\s*(?:mm)?/i);
+    if (tofMatch) {
+      const d = parseFloat(tofMatch[1]);
+      if (!Number.isNaN(d)) {
+        hasTof = true;
+        updateTofDisplay(d);
+      }
+    }
+
+    if (line.startsWith("$TEL,")) {
+      const parts = line.split(",");
+      if (parts.length >= 6) {
+        const r = parseFloat(parts[1]);
+        const p = parseFloat(parts[2]);
+        const tof = parseFloat(parts[4]);
+        if (!Number.isNaN(r) && !Number.isNaN(p)) {
+          hasMpu = true;
+          updateImuDisplay(r, p);
+        }
+        if (!Number.isNaN(tof)) {
+          hasTof = true;
+          updateTofDisplay(tof);
+        }
+        if (parts.length >= 7) {
+          const isArmed = parts[6] === "1";
+          setLedUiState(isArmed, "ARM");
+          if (parts.length >= 8 && parts[7] === "1" && isArmed) {
+            setFlightStateUi("landing");
+          } else {
+            setFlightStateUi(isArmed ? "armed" : "disarmed");
+          }
+        }
+      }
+    }
+
+    if (/\bLANDING\b|HA\s*CANH/i.test(line)) {
+      setFlightStateUi("landing");
+    } else if (/\bDISARMED\b/i.test(line)) {
+      setFlightStateUi("disarmed");
+    } else if (/\bARMED\b/i.test(line)) {
+      setFlightStateUi("armed");
+    }
+
+    if (/\bLED\b.*?\b(ON|BẬT|BAT|1)\b/i.test(line)) {
+      setLedUiState(true, "'1'");
+    } else if (/\bLED\b.*?\b(OFF|TẮT|TAT|0)\b/i.test(line)) {
+      setLedUiState(false, "'0'");
+    }
+
+    appendLog("RX", line, { mpu: hasMpu, tof: hasTof });
+  }
+
+  function feedBleChunk(chunkText) {
+    rxLineBuffer += chunkText;
+    if (rxFlushTimer) {
+      clearTimeout(rxFlushTimer);
+      rxFlushTimer = null;
+    }
+
+    if (rxLineBuffer.includes("\n")) {
+      const lines = rxLineBuffer.split("\n");
+      rxLineBuffer = lines.pop();
+      for (const l of lines) {
+        parseIncomingLine(l.replace(/\r$/, ""));
+      }
+    }
+
+    if (rxLineBuffer.length > 0) {
+      rxFlushTimer = setTimeout(() => {
+        if (rxLineBuffer.length > 0) {
+          parseIncomingLine(rxLineBuffer.replace(/\r$/, ""));
+          rxLineBuffer = "";
+        }
+      }, 180);
+    }
+  }
+
+  function handleBleNotification(event) {
+    const value = event.target.value;
+    if (!value) return;
+    rxByteCount += value.byteLength;
+    const chunk = textDecoder.decode(value, { stream: true });
+    feedBleChunk(chunk);
+  }
+
+  /* ==================== WEB BLUETOOTH API (0xFFE0 / 0xFFE1) ==================== */
+  async function discoverBleCharacteristics(server) {
+    notifyCharacteristic = null;
+    writeCharacteristic  = null;
+
+    try {
+      const svcFfe0 = await server.getPrimaryService(BLE_SERVICE_FFE0);
+      try {
+        const charFfe1 = await svcFfe0.getCharacteristic(BLE_CHAR_FFE1);
+        notifyCharacteristic = charFfe1;
+        writeCharacteristic  = charFfe1;
+        bleCharBadge.textContent = "GATT: 0xFFE0 / 0xFFE1";
+        return;
+      } catch (_) {
+        const chars = await svcFfe0.getCharacteristics();
+        for (const c of chars) {
+          if (!notifyCharacteristic && (c.properties.notify || c.properties.indicate)) notifyCharacteristic = c;
+          if (!writeCharacteristic && (c.properties.writeWithoutResponse || c.properties.write)) writeCharacteristic = c;
+        }
+        if (notifyCharacteristic || writeCharacteristic) {
+          bleCharBadge.textContent = "GATT: 0xFFE0 Auto";
+          return;
+        }
+      }
+    } catch (_) {}
+
+    const services = await server.getPrimaryServices();
+    for (const svc of services) {
+      const chars = await svc.getCharacteristics();
+      for (const c of chars) {
+        if (!notifyCharacteristic && (c.properties.notify || c.properties.indicate)) {
+          notifyCharacteristic = c;
+        }
+        if (!writeCharacteristic && (c.properties.writeWithoutResponse || c.properties.write)) {
+          writeCharacteristic = c;
+        }
+      }
+    }
+
+    if (notifyCharacteristic || writeCharacteristic) {
+      const uid = (writeCharacteristic || notifyCharacteristic).uuid.slice(0, 8);
+      bleCharBadge.textContent = `GATT: ${uid}`;
+    } else {
+      throw new Error("Không tìm thấy Characteristic hỗ trợ Notify/Write trên thiết bị BLE.");
+    }
+  }
+
+  async function connectBluetoothBle() {
+    if (!navigator.bluetooth) {
+      appendLog("ERR", "Trình duyệt không hỗ trợ Web Bluetooth API! Hãy mở trên Chrome hoặc Edge.");
+      return;
+    }
+
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      bleDevice.gatt.disconnect();
+      return;
+    }
+
+    if (demoIntervalId) {
+      stopDemoMode();
+    }
+
+    try {
+      setConnectionStatus("connecting", "Đang chọn thiết bị BLE...");
+      bleDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [
+          BLE_SERVICE_FFE0,
+          "0000ffe0-0000-1000-8000-00805f9b34fb",
+          BLE_SERVICE_NUS,
+          0xFFF0,
+          "0000fff0-0000-1000-8000-00805f9b34fb"
+        ]
+      });
+
+      const devName = bleDevice.name || bleDevice.id || "HC-05 BLE";
+      bleDevice.addEventListener("gattserverdisconnected", onBleDisconnected);
+
+      setConnectionStatus("connecting", `Đang kết nối: ${devName}...`);
+      bleServer = await bleDevice.gatt.connect();
+
+      await discoverBleCharacteristics(bleServer);
+
+      if (notifyCharacteristic) {
+        await notifyCharacteristic.startNotifications();
+        notifyCharacteristic.addEventListener("characteristicvaluechanged", handleBleNotification);
+      }
+
+      setConnectionStatus("connected", `Đã kết nối: ${devName}`);
+      appendLog("SYS", `Đã kết nối BLE tới "${devName}" (${bleCharBadge.textContent}). Bắt đầu gửi nhịp tim PING mỗi 500ms.`);
+      startPingHeartbeat(false);
+    } catch (err) {
+      stopPingHeartbeat();
+      setConnectionStatus("disconnected", "Chưa kết nối");
+      appendLog("ERR", `Kết nối BLE thất bại hoặc đã hủy: ${err.message || err}`);
+    }
+  }
+
+  function onBleDisconnected() {
+    const devName = (bleDevice && bleDevice.name) ? bleDevice.name : "Thiết bị BLE";
+    stopPingHeartbeat();
+    notifyCharacteristic = null;
+    writeCharacteristic  = null;
+    resetAllMotorSlidersToZero();
+    setFlightStateUi("disarmed");
+    setConnectionStatus("disconnected", "Đã ngắt kết nối");
+    appendLog("SYS", `Đã ngắt kết nối GATT khỏi "${devName}". Đã dừng nhịp tim PING & khóa về DISARMED.`);
+  }
+
+  async function sendBlePayload(textToSend, options = { silentLog: false }) {
+    if (textToSend === "1") setLedUiState(true, "'1'");
+    if (textToSend === "0") setLedUiState(false, "'0'");
+
+    const displayMsg = textToSend.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
+
+    if (demoIntervalId) {
+      if (!options.silentLog) {
+        txPacketCount++;
+        txCounterText.textContent = `Đã gửi: ${txPacketCount} gói`;
+        appendLog("TX", `${displayMsg} (Demo)`);
+      }
+      return;
+    }
+
+    if (!writeCharacteristic || !bleDevice || !bleDevice.gatt.connected) {
+      if (!options.silentLog) {
+        appendLog("ERR", `Chưa kết nối BLE! Không thể gửi "${displayMsg}".`);
+      }
+      return;
+    }
+
+    bleWriteQueue = bleWriteQueue.then(async () => {
+      if (!writeCharacteristic || !bleDevice || !bleDevice.gatt.connected) return;
+      try {
+        const bytes = textEncoder.encode(textToSend);
+        const chunkSize = 20;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+          const slice = bytes.slice(offset, offset + chunkSize);
+          if (typeof writeCharacteristic.writeValueWithoutResponse === "function" &&
+              writeCharacteristic.properties.writeWithoutResponse) {
+            try {
+              await writeCharacteristic.writeValueWithoutResponse(slice);
+            } catch (_) {
+              await writeCharacteristic.writeValue(slice);
+            }
+          } else if (typeof writeCharacteristic.writeValue === "function") {
+            await writeCharacteristic.writeValue(slice);
+          } else {
+            await writeCharacteristic.writeValueWithoutResponse(slice);
+          }
+        }
+
+        if (!options.silentLog) {
+          txPacketCount++;
+          txCounterText.textContent = `Đã gửi: ${txPacketCount} gói`;
+          appendLog("TX", displayMsg);
+        }
+      } catch (err) {
+        if (!options.silentLog) {
+          appendLog("ERR", `Lỗi gửi BLE: ${err.message || err}`);
+        }
+      }
+    });
+    return bleWriteQueue;
+  }
+
+  /* ==================== 80ms LEADING + TRAILING THROTTLE ==================== */
+  const allMotorThrottles = [];
+  function createBleThrottle(intervalMs) {
+    let lastSentAt = 0;
+    let timerId = null;
+    let pendingCmd = null;
+
+    const api = {
+      send(cmd) {
+        const now = Date.now();
+        const elapsed = now - lastSentAt;
+        if (elapsed >= intervalMs) {
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          pendingCmd = null;
+          lastSentAt = now;
+          sendBlePayload(cmd);
+        } else {
+          pendingCmd = cmd;
+          if (!timerId) {
+            timerId = setTimeout(() => {
+              timerId = null;
+              if (pendingCmd !== null) {
+                const toSend = pendingCmd;
+                pendingCmd = null;
+                lastSentAt = Date.now();
+                sendBlePayload(toSend);
+              }
+            }, intervalMs - elapsed);
+          }
+        }
+      },
+      flushNow(cmd) {
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+        pendingCmd = null;
+        lastSentAt = Date.now();
+        sendBlePayload(cmd);
+      },
+      cancel() {
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+        pendingCmd = null;
+      }
+    };
+    allMotorThrottles.push(api);
+    return api;
+  }
+
+  function cancelAllMotorThrottles() {
+    allMotorThrottles.forEach((t) => t.cancel());
+  }
+
+  const masterThrottleSender = createBleThrottle(80);
+  const indMotorSenders = {
+    1: createBleThrottle(80),
+    2: createBleThrottle(80),
+    3: createBleThrottle(80),
+    4: createBleThrottle(80)
+  };
+
+  function levelToPwmUs(level) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
+    return 1000 + clamped * 10;
+  }
+
+  function throttleColorForLevel(cap) {
+    if (cap >= 75) return "#ef4444";
+    if (cap >= 45) return "#f59e0b";
+    return "#22c55e";
+  }
+
+  function updateMasterThrottleUi(level) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
+    const us = levelToPwmUs(clamped);
+    currentMasterCap = clamped;
+
+    verticalLeverTrack.setAttribute("aria-valuenow", String(clamped));
+    verticalLeverTrack.setAttribute("aria-valuetext", `Cấp ${clamped} trên 100 (${us} microgiây)`);
+    throttleNumInput.value = String(clamped);
+    masterLevelText.textContent = String(clamped);
+    masterLevelText.style.color = throttleColorForLevel(clamped);
+    masterPwmText.textContent = `${us} µs`;
+
+    // Cập nhật thanh tiến trình ngang mảnh trong Hộp 1
+    if (throttleBarFill) throttleBarFill.style.width = `${clamped}%`;
+    if (throttleBarProgressbar) throttleBarProgressbar.setAttribute("aria-valuenow", String(clamped));
+
+    // Cập nhật thanh gradient dọc (từ dưới lên) & vị trí tay cầm cần gạt
+    leverGradientFill.style.clipPath = `inset(${100 - clamped}% 0 0 0)`;
+    leverKnob.style.bottom = `calc(${clamped}% - 16px)`;
+    const glowCol = throttleColorForLevel(clamped);
+    leverKnobGlow.style.background = glowCol;
+    leverKnobGlow.style.color = glowCol;
+
+    return clamped;
+  }
+
+  function setMasterThrottle(level, { immediate = false } = {}) {
+    const cap = updateMasterThrottleUi(level);
+    const cmd = `GA,${cap}\n`;
+    if (immediate) {
+      masterThrottleSender.flushNow(cmd);
+    } else {
+      masterThrottleSender.send(cmd);
+    }
+  }
+
+  function updateIndividualMotorUi(motorId, level) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
+    const us = levelToPwmUs(clamped);
+    const slider = document.getElementById(`motor-slider-${motorId}`);
+    const valEl  = document.getElementById(`motor-val-${motorId}`);
+    if (slider) {
+      slider.value = String(clamped);
+      slider.setAttribute("aria-valuetext", `Motor M${motorId} cấp ${clamped} (${us} microgiây)`);
+    }
+    if (valEl) valEl.textContent = `${clamped} (${us}µs)`;
+    return clamped;
+  }
+
+  function resetAllMotorSlidersToZero() {
+    cancelAllMotorThrottles();
+    updateMasterThrottleUi(0);
+    for (let id = 1; id <= 4; id++) {
+      updateIndividualMotorUi(id, 0);
+    }
+  }
+
+  function triggerEmergencyDisarm(reasonLabel = "") {
+    resetAllMotorSlidersToZero();
+    setFlightStateUi("disarmed");
+    sendBlePayload("DISARM\n");
+    if (reasonLabel) {
+      appendLog("SYS", `ĐÃ KÍCH HOẠT DỪNG KHẨN CẤP (${reasonLabel}): Gửi DISARM\\n & reset toàn bộ thanh trượt về 0.`);
+    }
+  }
+
+  /* ==================== VERTICAL LEVER POINTER + TOUCH DRAG ==================== */
+  function levelFromPointerY(clientY) {
+    const rect = verticalLeverTrack.getBoundingClientRect();
+    const pad = 6;
+    const usableH = Math.max(1, rect.height - pad * 2);
+    const ratioFromBottom = (rect.bottom - pad - clientY) / usableH;
+    return Math.max(0, Math.min(100, Math.round(ratioFromBottom * 100)));
+  }
+
+  verticalLeverTrack.addEventListener("pointerdown", (e) => {
+    if (isTouchDragging) return;
+    e.preventDefault();
+    isDraggingLever = true;
+    try {
+      verticalLeverTrack.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    const cap = levelFromPointerY(e.clientY);
+    if (cap !== currentMasterCap) {
+      setMasterThrottle(cap, { immediate: false });
+    }
+  });
+
+  verticalLeverTrack.addEventListener("pointermove", (e) => {
+    if (!isDraggingLever) return;
+    e.preventDefault();
+    const cap = levelFromPointerY(e.clientY);
+    if (cap !== currentMasterCap) {
+      setMasterThrottle(cap, { immediate: false });
+    }
+  });
+
+  function finishLeverDrag(e) {
+    if (!isDraggingLever) return;
+    isDraggingLever = false;
+    try {
+      if (verticalLeverTrack.hasPointerCapture(e.pointerId)) {
+        verticalLeverTrack.releasePointerCapture(e.pointerId);
+      }
+    } catch (_) {}
+    const cap = levelFromPointerY(e.clientY);
+    // Luôn đảm bảo gửi gói cuối cùng chính xác khi thả tay
+    setMasterThrottle(cap, { immediate: true });
+  }
+
+  verticalLeverTrack.addEventListener("pointerup", finishLeverDrag);
+  verticalLeverTrack.addEventListener("pointercancel", finishLeverDrag);
+
+  // Touch Events ({ passive: false }) đảm bảo chặn hoàn toàn cuộn trang / pull-to-refresh trên iOS & Android
+  function findTouchById(touchList, id) {
+    for (let i = 0; i < touchList.length; i++) {
+      if (touchList[i].identifier === id) return touchList[i];
+    }
+    return null;
+  }
+
+  verticalLeverTrack.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    if (isDraggingLever || !e.changedTouches.length) return;
+    const touch = e.changedTouches[0];
+    isTouchDragging = true;
+    activeTouchId = touch.identifier;
+    const cap = levelFromPointerY(touch.clientY);
+    if (cap !== currentMasterCap) {
+      setMasterThrottle(cap, { immediate: false });
+    }
+  }, { passive: false });
+
+  verticalLeverTrack.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    if (!isTouchDragging) return;
+    const touch = findTouchById(e.touches, activeTouchId) || e.touches[0];
+    if (!touch) return;
+    const cap = levelFromPointerY(touch.clientY);
+    if (cap !== currentMasterCap) {
+      setMasterThrottle(cap, { immediate: false });
+    }
+  }, { passive: false });
+
+  function finishTouchLeverDrag(e) {
+    if (!isTouchDragging) return;
+    const touch = findTouchById(e.changedTouches, activeTouchId) || e.changedTouches[0];
+    if (!touch) return;
+    e.preventDefault();
+    isTouchDragging = false;
+    activeTouchId = null;
+    const cap = levelFromPointerY(touch.clientY);
+    setMasterThrottle(cap, { immediate: true });
+  }
+
+  verticalLeverTrack.addEventListener("touchend", finishTouchLeverDrag, { passive: false });
+  verticalLeverTrack.addEventListener("touchcancel", finishTouchLeverDrag, { passive: false });
+
+  // Hỗ trợ bàn phím cho ARIA slider cần gạt dọc (Up/Down/PageUp/PageDown/Home/End)
+  verticalLeverTrack.addEventListener("keydown", (e) => {
+    let next = null;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") next = currentMasterCap + 1;
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") next = currentMasterCap - 1;
+    else if (e.key === "PageUp") next = currentMasterCap + 5;
+    else if (e.key === "PageDown") next = currentMasterCap - 5;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 100;
+    if (next !== null) {
+      e.preventDefault();
+      setMasterThrottle(Math.max(0, Math.min(100, next)), { immediate: false });
+    }
+  });
+
+  /* ==================== DEMO MODE ==================== */
+  function startDemoMode() {
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      bleDevice.gatt.disconnect();
+    }
+    demoStep = 0;
+    btnDemoToggle.setAttribute("aria-pressed", "true");
+    setConnectionStatus("demo", "Đang chạy Giả lập (Demo)");
+    appendLog("SYS", "Đã bật Chế độ Giả lập (Demo): Mô phỏng cảm biến MPU-6050, VL53L0X & nhịp tim PING 500ms.");
+
+    demoIntervalId = setInterval(() => {
+      demoStep++;
+      const t = demoStep * 0.12;
+      const simRoll  = (Math.sin(t) * 24.0).toFixed(1);
+      const simPitch = (Math.cos(t * 0.8) * 16.5).toFixed(1);
+
+      let simDist = Math.round(680 + Math.sin(t * 0.9) * 520);
+      const cycle = demoStep % 36;
+      if (cycle === 28 || cycle === 29 || cycle === 30) {
+        simDist = 8190;
+      } else if (cycle === 33 || cycle === 34) {
+        simDist = 20;
+      }
+
+      const mpuLine = `Roll: ${simRoll} deg | Pitch: ${simPitch} deg\r\n`;
+      const tofLine = `Khoang cach: ${simDist} mm\r\n`;
+
+      rxByteCount += mpuLine.length + tofLine.length;
+      feedBleChunk(mpuLine.slice(0, 12));
+      setTimeout(() => feedBleChunk(mpuLine.slice(12) + tofLine.slice(0, 10)), 15);
+      setTimeout(() => feedBleChunk(tofLine.slice(10)), 30);
+    }, 150);
+
+    startPingHeartbeat(true);
+  }
+
+  function stopDemoMode() {
+    if (demoIntervalId) {
+      clearInterval(demoIntervalId);
+      demoIntervalId = null;
+    }
+    stopPingHeartbeat();
+    btnDemoToggle.setAttribute("aria-pressed", "false");
+    if (!bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected) {
+      setConnectionStatus("disconnected", "Chưa kết nối");
+    }
+    appendLog("SYS", "Đã tắt Chế độ Giả lập (Demo).");
+  }
+
+  /* ==================== UI EVENT LISTENERS ==================== */
+  // 1. View Tab Switcher (Buồng lái | Chỉ xem MPU-6050 | Chỉ xem VL53L0X)
+  viewTabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-view-mode");
+      viewTabBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      cockpitStage.classList.remove("mode-mpu", "mode-tof");
+      if (mode === "mpu") cockpitStage.classList.add("mode-mpu");
+      if (mode === "tof") cockpitStage.classList.add("mode-tof");
+      requestAnimationFrame(syncChartCanvases);
+    });
+  });
+
+  // 2. Safety & Flight Buttons (ARM / LAND / DISARM + Spacebar Shortcut)
+  btnMotorArm.addEventListener("click", () => {
+    setFlightStateUi("armed");
+    sendBlePayload("ARM\n");
+  });
+
+  btnMotorLand.addEventListener("click", () => {
+    setFlightStateUi("landing");
+    sendBlePayload("LAND\n");
+  });
+
+  btnMotorDisarm.addEventListener("click", () => {
+    triggerEmergencyDisarm("Nút DISARM");
+  });
+
+  if (btnMobileDisarm) {
+    btnMobileDisarm.addEventListener("click", () => {
+      triggerEmergencyDisarm("Nút DISARM khẩn cấp (Mobile)");
+    });
+  }
+
+  if (btnMobileChartsToggle) {
+    btnMobileChartsToggle.addEventListener("click", () => {
+      mobileChartsOpen = !mobileChartsOpen;
+      cockpitStage.classList.toggle("show-mobile-charts", mobileChartsOpen);
+      btnMobileChartsToggle.setAttribute("aria-expanded", mobileChartsOpen ? "true" : "false");
+      btnMobileChartsToggle.textContent = mobileChartsOpen
+        ? "Thu gọn biểu đồ ▲"
+        : "Mở biểu đồ (Roll/Pitch & VL53L0X) ▼";
+      requestAnimationFrame(syncChartCanvases);
+    });
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    const active = document.activeElement;
+    if (active) {
+      const tag = active.tagName;
+      const type = (active.getAttribute("type") || "").toLowerCase();
+      if (tag === "TEXTAREA" || (tag === "INPUT" && (type === "text" || type === "number"))) {
+        return;
+      }
+    }
+    e.preventDefault();
+    triggerEmergencyDisarm("Phím Space");
+  });
+
+  // 3. Numeric Input + Fine-Tune [-5][-1][+1][+5] + Safe Presets [0][15][30][50]
+  throttleNumForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = parseInt(throttleNumInput.value, 10);
+    const cap = Number.isNaN(raw) ? 0 : Math.max(0, Math.min(100, raw));
+    setMasterThrottle(cap, { immediate: true });
+  });
+
+  stepDeltaBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const delta = Number(btn.getAttribute("data-throttle-delta")) || 0;
+      const nextCap = Math.max(0, Math.min(100, currentMasterCap + delta));
+      setMasterThrottle(nextCap, { immediate: false });
+    });
+  });
+
+  safePresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetCap = Number(btn.getAttribute("data-throttle-preset")) || 0;
+      setMasterThrottle(targetCap, { immediate: true });
+    });
+  });
+
+  // 4. Individual Motor Sliders (inside native <details> closed by default)
+  indMotorSliders.forEach((slider) => {
+    slider.addEventListener("input", () => {
+      const id = Number(slider.getAttribute("data-motor-id"));
+      const cap = updateIndividualMotorUi(id, slider.value);
+      if (indMotorSenders[id]) indMotorSenders[id].send(`M${id},${cap}\n`);
+    });
+    slider.addEventListener("change", () => {
+      const id = Number(slider.getAttribute("data-motor-id"));
+      const cap = updateIndividualMotorUi(id, slider.value);
+      if (indMotorSenders[id]) indMotorSenders[id].flushNow(`M${id},${cap}\n`);
+    });
+  });
+
+  // 5. Serial Terminal Collapse / Filters / Actions
+  btnToggleTerminal.addEventListener("click", () => {
+    terminalCollapsed = !terminalCollapsed;
+    terminalBody.hidden = terminalCollapsed;
+    btnToggleTerminal.setAttribute("aria-expanded", terminalCollapsed ? "false" : "true");
+    btnToggleTerminal.setAttribute("aria-pressed", terminalCollapsed ? "true" : "false");
+    btnToggleTerminal.textContent = terminalCollapsed ? "Mở rộng Terminal" : "Thu gọn Terminal";
+  });
+
+  logFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentLogFilter = btn.getAttribute("data-log-filter");
+      logFilterBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      terminalWindow.classList.remove("filter-mpu", "filter-tof");
+      if (currentLogFilter === "mpu") terminalWindow.classList.add("filter-mpu");
+      if (currentLogFilter === "tof") terminalWindow.classList.add("filter-tof");
+      if (!pauseAutoScroll) {
+        terminalWindow.scrollTop = terminalWindow.scrollHeight;
+      }
+    });
+  });
+
+  // 6. Header BLE / Demo / LED PC13 & Sensor Tools
+  btnBleConnect.addEventListener("click", () => connectBluetoothBle());
+
+  btnDemoToggle.addEventListener("click", () => {
+    if (demoIntervalId) {
+      stopDemoMode();
+    } else {
+      startDemoMode();
+    }
+  });
+
+  btnSend1.addEventListener("click", () => sendBlePayload("1"));
+  btnSend0.addEventListener("click", () => sendBlePayload("0"));
+
+  customCmdForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = customCmdInput.value;
+    if (!raw) return;
+    const payload = chkAppendNewline.checked ? `${raw}\n` : raw;
+    if (raw.trim().toUpperCase() === "DISARM") {
+      resetAllMotorSlidersToZero();
+      setFlightStateUi("disarmed");
+    } else if (raw.trim().toUpperCase() === "LAND") {
+      setFlightStateUi("landing");
+    } else if (raw.trim().toUpperCase() === "ARM") {
+      setFlightStateUi("armed");
+    }
+    sendBlePayload(payload);
+    customCmdInput.value = "";
+  });
+
+  document.querySelectorAll("[data-quick-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cmd = btn.getAttribute("data-quick-cmd").replace(/\\n/g, "\n");
+      sendBlePayload(cmd);
+    });
+  });
+
+  btnZeroImu.addEventListener("click", () => {
+    rollOffset = lastRawRoll;
+    pitchOffset = lastRawPitch;
+    rollMin = 0;
+    rollMax = 0;
+    pitchMin = 0;
+    pitchMax = 0;
+    imuOffsetVal.textContent = `${rollOffset.toFixed(1)}° / ${pitchOffset.toFixed(1)}°`;
+    updateImuDisplay(lastRawRoll, lastRawPitch);
+    appendLog("SYS", `Đã đặt gốc 0° cho MPU-6050 (Offset Roll=${rollOffset.toFixed(1)}°, Pitch=${pitchOffset.toFixed(1)}°).`);
+  });
+
+  btnResetTofStats.addEventListener("click", () => {
+    tofMinValid = Infinity;
+    tofMaxValid = -Infinity;
+    tofSumValid = 0;
+    tofValidCount = 0;
+    tofNoiseCount = 0;
+    tofMinVal.textContent = "-- mm";
+    tofMaxVal.textContent = "-- mm";
+    tofAvgVal.textContent = "-- mm";
+    tofCountVal.textContent = "0 / 0";
+    appendLog("SYS", "Đã đặt lại bộ thống kê Min / Max / Trung bình của VL53L0X.");
+  });
+
+  btnPauseScroll.addEventListener("click", () => {
+    pauseAutoScroll = !pauseAutoScroll;
+    btnPauseScroll.setAttribute("aria-pressed", pauseAutoScroll ? "true" : "false");
+    btnPauseScroll.textContent = pauseAutoScroll ? "Tiếp tục cuộn" : "Tạm dừng cuộn";
+  });
+
+  btnClearLog.addEventListener("click", () => {
+    terminalWindow.innerHTML = "";
+    rxLineCount = 0;
+    rxByteCount = 0;
+    rxStatsText.textContent = "Đã nhận: 0 dòng | 0 byte";
+  });
+
+  btnExportLog.addEventListener("click", () => {
+    const lines = Array.from(terminalWindow.querySelectorAll(".log-row")).map((r) => r.textContent);
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "stm32_ble_cockpit_log.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Sync 2 high-DPI Canvas charts on resize, orientation change, and container reflow
+  window.addEventListener("resize", syncChartCanvases);
+  window.addEventListener("orientationchange", () => setTimeout(syncChartCanvases, 120));
+  if (typeof ResizeObserver === "function") {
+    const chartRo = new ResizeObserver(() => syncChartCanvases());
+    if (imuChartCanvas && imuChartCanvas.parentElement) chartRo.observe(imuChartCanvas.parentElement);
+    if (tofChartCanvas && tofChartCanvas.parentElement) chartRo.observe(tofChartCanvas.parentElement);
+  }
+
+  // Init default UI state
+  updateMasterThrottleUi(0);
+  setFlightStateUi("disarmed");
+  syncChartCanvases();
+  requestAnimationFrame(syncChartCanvases);
+  appendLog("SYS", "Buồng lái Drone sẵn sàng. Bấm 'Kết nối Bluetooth (BLE)' (tự gửi PING mỗi 500ms) hoặc 'Chế độ Giả lập (Demo)'. Phím tắt Space = DISARM khẩn cấp.");
+})();
+</script>
+</body>
+</html>

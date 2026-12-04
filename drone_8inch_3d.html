@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khung Quadcopter 8-Inch DIY (V4 / Rev 4.0 — Full Cơ Khí 80×110×35mm &amp; Đi Dây Pin-to-Pin STM32F411 + HC-05)</title>
+  <link rel="stylesheet" href="./web_3d_drone_8inch/styles.css">
+</head>
+<body>
+  <div class="workbench-layout">
+    <!-- 1. TOP HEADER BAR -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">V4</div>
+        <div class="brand-titles">
+          <h1>DIY Quadcopter 8-Inch (V4 / Rev 4.0) — Cơ Khí 80×110×35mm &amp; Đi Dây Pin-to-Pin STM32F411 + HC-05</h1>
+          <p>Mã CAD: PVC16-QUAD8-X374-V4 | Tầng 1 Nguồn 15mm (PDB + Tụ 1000µF + VBAT 10k/1k) | Tầng 2 Mạch 20mm (STM32 + HC-05 + MPU6050 + SWD)</p>
+        </div>
+      </div>
+
+      <div class="header-kpi-pills" aria-label="Thông số kiểm toán hình học và đi dây V4">
+        <span class="kpi-pill">Phiên bản: <strong>V4 (Rev 4.0)</strong></span>
+        <span class="kpi-pill">Wheelbase: <strong>374.0 mm</strong></span>
+        <span class="kpi-pill">Khoang thân: <strong>80 × 110 × 35 mm</strong></span>
+        <span class="kpi-pill ok">Hở cánh–thân: <strong>18.69–24.90 mm</strong></span>
+        <span class="kpi-pill ok">Đi dây 3D: <strong>100% Pin-to-Pin STM32</strong></span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-spin-props" class="btn btn-primary" aria-pressed="true">
+          ⟳ Quay thử Cánh 8"
+        </button>
+        <button type="button" id="btn-toggle-fittings" class="btn btn-amber" title="Chuyển đổi giữa Khối Hub Đúc Liền In 3D V4 và Phương án Khớp nối Chữ T/Cùm PVC tiệm điện nước">
+          ⇄ Phương án: Hub Đúc Liền V4
+        </button>
+        <button type="button" id="btn-wireframe" class="btn" aria-pressed="false">
+          ⊞ Khung dây (X-Ray)
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. LEFT SIDEBAR: EXPLODED VIEW, ASSEMBLY STEPS & LAYER TOGGLES -->
+    <aside class="sidebar-left" aria-label="Bảng điều khiển tháo lắp và lớp hiển thị V4">
+      <!-- A. EXPLODED VIEW SLIDER -->
+      <section class="panel-card" aria-labelledby="heading-explode">
+        <div class="card-header">
+          <h2 id="heading-explode" class="card-title">1. Thanh Trượt Tháo / Lắp (Exploded View)</h2>
+          <span id="explode-pct-badge" class="badge-value">0%</span>
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-label-row">
+            <label for="explode-slider">Tách rời Khoang 35mm, Ống PVC, Tụ 1000µF &amp; Dây Pin-to-Pin:</label>
+            <span id="explode-state-text">Lắp hoàn chỉnh (0%)</span>
+          </div>
+          <input
+            type="range"
+            id="explode-slider"
+            class="cad-range-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            aria-valuetext="0% - Lắp hoàn chỉnh"
+          >
+        </div>
+
+        <div class="quick-explode-btns">
+          <button type="button" class="btn" data-explode-preset="0">0% Lắp</button>
+          <button type="button" class="btn" data-explode-preset="35">35% Mở</button>
+          <button type="button" class="btn" data-explode-preset="70">70% Tách</button>
+          <button type="button" class="btn" data-explode-preset="100">100% Rời</button>
+        </div>
+      </section>
+
+      <!-- B. STEP-BY-STEP INTERACTIVE ASSEMBLY GUIDE (7 STEPS V4) -->
+      <section class="panel-card" aria-labelledby="heading-steps">
+        <div class="card-header">
+          <h2 id="heading-steps" class="card-title">2. Chế Độ Lắp Ráp Từng Bước (V4)</h2>
+          <span id="step-counter-badge" class="badge-value">Bước 7 / 7</span>
+        </div>
+
+        <div class="step-progress-bar" role="group" aria-label="Chọn nhanh bước lắp ráp">
+          <button type="button" class="step-dot-btn completed" data-step="1">B1</button>
+          <button type="button" class="step-dot-btn completed" data-step="2">B2</button>
+          <button type="button" class="step-dot-btn completed" data-step="3">B3</button>
+          <button type="button" class="step-dot-btn completed" data-step="4">B4</button>
+          <button type="button" class="step-dot-btn completed" data-step="5">B5</button>
+          <button type="button" class="step-dot-btn completed" data-step="6">B6</button>
+          <button type="button" class="step-dot-btn current" data-step="7">B7</button>
+        </div>
+
+        <div class="step-box" id="step-info-box" aria-live="polite">
+          <div class="step-box-header" id="step-title">Bước 7/7: Đi Dây Pin-to-Pin STM32F411 + HC-05 &amp; Khép Kín Nguồn XT60</div>
+          <p class="step-box-desc" id="step-desc">
+            Hoàn tất nối dây Pin-to-Pin (4× PWM PA6/PA7/PB0/PB1, BEC +5V chỉ từ ESC M1, I2C1 MPU-6050 PB6/PB7, I2C2 VL53L0X PB10/PB3, UART HC-05 PA2/PA3/PA5, VBAT PA4) và cắm XT60 vào Pin LiPo 4S.
+          </p>
+          <div class="step-box-tip" id="step-tip">
+            Mẹo V4: Bấm nút "🔍 Zoom Khoang Dây &amp; Mạch" rồi di chuột (hover) hoặc click vào từng sợi dây để tra cứu sơ đồ nối chân!
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" id="btn-step-prev" class="btn">◀ Bước trước (Prev)</button>
+          <button type="button" id="btn-step-next" class="btn btn-primary">Bước tiếp (Next) ▶</button>
+        </div>
+      </section>
+
+      <!-- C. LAYER VISIBILITY TOGGLES (WITH DEDICATED PIN-TO-PIN WIRE GROUP TOGGLES) -->
+      <section class="panel-card" aria-labelledby="heading-layers">
+        <div class="card-header">
+          <h2 id="heading-layers" class="card-title">3. Bật / Tắt Lớp Hiển Thị (Layer Toggle)</h2>
+          <button type="button" id="btn-show-all-layers" class="btn" style="padding: 2px 8px; font-size: 11px;">Hiện tất cả</button>
+        </div>
+
+        <div class="layer-list">
+          <label class="layer-toggle-label" for="layer-power-cap">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #ff3b30;"></span>
+              <span>Tụ điện 1000µF &amp; Dây nguồn ESC–Pin (XT60)</span>
+            </span>
+            <input type="checkbox" id="layer-power-cap" class="visually-hidden" data-layer="powerCapWiring" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-pwm-wires">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #ffcc00;"></span>
+              <span>Dây PWM (PA6/PA7/PB0/PB1) &amp; +5V BEC M1</span>
+            </span>
+            <input type="checkbox" id="layer-pwm-wires" class="visually-hidden" data-layer="pwmWires" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-i2c-wires">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #34c759;"></span>
+              <span>Dây I2C Cảm biến (I2C1 MPU6050 &amp; I2C2 VL53L0X)</span>
+            </span>
+            <input type="checkbox" id="layer-i2c-wires" class="visually-hidden" data-layer="i2cWires" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-uart-wires">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #007aff;"></span>
+              <span>Dây UART HC-05 (PA2/PA3 &amp; STATE → PA5)</span>
+            </span>
+            <input type="checkbox" id="layer-uart-wires" class="visually-hidden" data-layer="uartWires" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-vbat-wires">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #a2845e;"></span>
+              <span>Dây VBAT (Cầu chia áp 10k/1k + 100nF → PA4)</span>
+            </span>
+            <input type="checkbox" id="layer-vbat-wires" class="visually-hidden" data-layer="vbatWires" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-pvc-slots">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #f97316;"></span>
+              <span>Lỗ thoát dây ống PVC (6×12mm) &amp; Dây 3 pha</span>
+            </span>
+            <input type="checkbox" id="layer-pvc-slots" class="visually-hidden" data-layer="pvcWireSlots" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-control-boards">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #af52de;"></span>
+              <span>Bo mạch: STM32F411, HC-05, MPU6050, VL53L0X</span>
+            </span>
+            <input type="checkbox" id="layer-control-boards" class="visually-hidden" data-layer="controlBoards" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-top-plate">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #94a3b8;"></span>
+              <span>Nắp trên Snap-Fit 80×110mm (Ẩn khi Zoom Mạch)</span>
+            </span>
+            <input type="checkbox" id="layer-top-plate" class="visually-hidden" data-layer="topPlate" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-props">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #22c55e;"></span>
+              <span>Cánh quạt 8-inch (Ø203.2mm) &amp; 4× ESC 30A</span>
+            </span>
+            <input type="checkbox" id="layer-props" class="visually-hidden" data-layer="propellers" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+          <label class="layer-toggle-label" for="layer-pvc-arms">
+            <span class="layer-name-group">
+              <span class="layer-color-dot" style="background: #e2e8f0;"></span>
+              <span>Hub 80×110×35mm, Ống PVC Ø16, Pin 4S &amp; Chân</span>
+            </span>
+            <input type="checkbox" id="layer-pvc-arms" class="visually-hidden" data-layer="pvcArms" checked>
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 3. CENTER 3D THREE.JS VIEWPORT -->
+    <main class="viewport-container" aria-label="Không gian mô hình 3D tương tác V4">
+      <div class="viewport-hud-top">
+        <div class="hud-camera-bar" role="toolbar" aria-label="Góc nhìn Camera 3D">
+          <button type="button" class="btn" data-cam="iso">Góc 3D Chuẩn</button>
+          <button type="button" class="btn" data-cam="top">Chiếu Bằng (Top XY)</button>
+          <button type="button" class="btn" data-cam="side">Chiếu Đứng (Side XZ)</button>
+          <button type="button" class="btn" data-cam="front">Chiếu Cạnh (Front YZ)</button>
+          <button type="button" class="btn btn-primary" data-cam="wiring_bay" id="btn-zoom-wiring-bay">
+            🔍 Zoom Khoang Dây &amp; Mạch
+          </button>
+          <button type="button" class="btn" data-cam="motor">Zoom Lỗ Dây Ống 6×12</button>
+        </div>
+
+        <div class="hud-status-badge" id="hud-interaction-hint">
+          🖱️ Hover hoặc Click vào bất kỳ sợi dây 3D nào để xem: Tên tín hiệu — Chân nguồn → Chân đích
+        </div>
+      </div>
+
+      <canvas id="three-canvas"></canvas>
+
+      <div class="viewport-hud-bottom">
+        <div class="hud-legend">
+          <span class="legend-item"><span class="layer-color-dot" style="background:#ff3b30;"></span>Đỏ: +5V BEC (Chỉ M1)</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#ff9500;"></span>Cam: +3.3V</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#48484a;"></span>Đen: GND chung</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#ffcc00;"></span>Vàng: 4× PWM ESC</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#007aff;"></span>Xanh dương: UART HC-05</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#34c759;"></span>Xanh lá: I2C1 &amp; I2C2</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#af52de;"></span>Tím: INT/GPIO1/XSHUT/STATE</span>
+          <span class="legend-item"><span class="layer-color-dot" style="background:#a2845e;"></span>Nâu: VBAT → PA4</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4. RIGHT SIDEBAR: PART & PIN-TO-PIN WIRE INSPECTOR -->
+    <aside class="sidebar-right" aria-label="Bảng thông tin kiểm tra chi tiết và dây nối Pin-to-Pin">
+      <!-- A. CLICK / HOVER PART & WIRE INSPECTOR -->
+      <section class="panel-card" aria-labelledby="heading-inspector">
+        <div class="card-header">
+          <h2 id="heading-inspector" class="card-title">4. Part &amp; Wire Inspector (V4)</h2>
+          <button type="button" id="btn-isolate-part" class="btn" style="padding: 2px 8px; font-size: 11px;">Cô lập nhóm</button>
+        </div>
+
+        <div class="inspector-highlight-banner">
+          <h3 class="inspector-part-title" id="insp-name">I2C1_SCL: MPU-6050 SCL → STM32 PB6</h3>
+          <p class="inspector-part-code" id="insp-cad-file">Nhóm dây: Bus I2C1 Độc Lập (400kHz Fast-Mode, Địa chỉ 0x68)</p>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">Mã màu &amp; Loại dây</div>
+            <div class="spec-val" id="insp-material">Xanh lá (#34c759) — Dây Silicone 26AWG</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Chân nguồn → Chân đích</div>
+            <div class="spec-val" id="insp-mass">MPU-6050 [SCL] → STM32 [PB6]</div>
+          </div>
+          <div class="spec-item full-width">
+            <div class="spec-label">Thông số kỹ thuật / Kích thước (mm)</div>
+            <div class="spec-val" id="insp-dimensions">Xung nhịp I2C1_SCL 400kHz | Đi gọn theo rãnh giữa Tầng 2 (Z = +18.5 → +24.0 mm)</div>
+          </div>
+          <div class="spec-item full-width">
+            <div class="spec-label">Tọa độ 3D &amp; Định tuyến trong khoang 80×110×35mm</div>
+            <div class="spec-val" id="insp-coords">Từ MPU-6050 tại tâm (0, 0, +18.0) mm → Hàng chân phải STM32 BlackPill (PB6)</div>
+          </div>
+        </div>
+
+        <div class="spec-note-box" id="insp-note">
+          <strong>Ghi chú kỹ thuật:</strong> Bus I2C1 (PB6/PB7) dành riêng độc quyền cho cảm biến góc MPU-6050 ở tâm (0,0) để đọc dữ liệu Gyro/Accel ở tốc độ 1kHz không bị trễ bởi cảm biến VL53L0X.
+        </div>
+
+        <div class="spec-alt-box" id="insp-alt">
+          <strong>Chuẩn Pin-to-Pin V4:</strong> Chân AD0 của MPU-6050 nối xuống GND để cố định địa chỉ 0x68; chân INT nối về PB8 (EXTI8).
+        </div>
+      </section>
+
+      <!-- B. QUICK SELECTOR FOR PIN-TO-PIN WIRES & MECHANICAL PARTS -->
+      <section class="panel-card" aria-labelledby="heading-part-list">
+        <div class="card-header">
+          <h2 id="heading-part-list" class="card-title">Tra Cứu Nhanh Dây Pin-to-Pin &amp; Linh Kiện</h2>
+        </div>
+
+        <div class="part-chips-grid" id="part-selector-grid">
+          <button type="button" class="part-chip-btn selected" data-part-key="wire_i2c1_mpu">
+            <span class="layer-color-dot" style="background:#34c759;"></span>I2C1: MPU6050 → PB6/7
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="wire_i2c2_vl53">
+            <span class="layer-color-dot" style="background:#34c759;"></span>I2C2: VL53L0X → PB10/3
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="wire_pwm_esc">
+            <span class="layer-color-dot" style="background:#ffcc00;"></span>4× PWM: PA6/7, PB0/1
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="wire_bec_5v">
+            <span class="layer-color-dot" style="background:#ff3b30;"></span>+5V BEC M1 (M2..4 NC)
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="wire_uart_hc05">
+            <span class="layer-color-dot" style="background:#007aff;"></span>UART HC-05 → PA2/3/5
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="wire_vbat_pa4">
+            <span class="layer-color-dot" style="background:#a2845e;"></span>VBAT 10k/1k → PA4
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="power_cap_wiring">
+            <span class="layer-color-dot" style="background:#facc15;"></span>Tụ 1000µF &amp; Nguồn Pin
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="pvc_wire_slots">
+            <span class="layer-color-dot" style="background:#f97316;"></span>Lỗ Ống 6×12 &amp; Dây Pha
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="stm32_swd_board">
+            <span class="layer-color-dot" style="background:#38bdf8;"></span>STM32F411 &amp; Cổng SWD
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="hc05_bt_board">
+            <span class="layer-color-dot" style="background:#007aff;"></span>HC-05 V3.0 (Mũi +X)
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="sensors_imu_tof">
+            <span class="layer-color-dot" style="background:#af52de;"></span>MPU-6050 &amp; VL53L0X
+          </button>
+          <button type="button" class="part-chip-btn" data-part-key="monoblock_hub">
+            <span class="layer-color-dot" style="background:#3b82f6;"></span>Hub 80×110×35mm V4
+          </button>
+        </div>
+      </section>
+
+      <!-- C. REV 4.0 PIN-TO-PIN & MECHANICAL SUMMARY TABLE -->
+      <section class="panel-card" aria-labelledby="heading-audit">
+        <div class="card-header">
+          <h2 id="heading-audit" class="card-title">Bảng Tóm Tắt Chân STM32F411 &amp; Cơ Khí V4</h2>
+        </div>
+
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Nhánh chức năng V4</th>
+              <th class="num">Chân STM32 / Thông số</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Khoang thân V4 (Tầng 1: 15mm / Tầng 2: 20mm)</td>
+              <td class="num">80 × 110 × 35 mm</td>
+            </tr>
+            <tr>
+              <td>Wheelbase chuẩn (Hở cánh–thân ≥ 18.69mm)</td>
+              <td class="num">374.00 mm (L_PVC 171mm)</td>
+            </tr>
+            <tr>
+              <td>4× PWM ESC (M1, M2, M3, M4)</td>
+              <td class="num">PA6, PA7, PB0, PB1</td>
+            </tr>
+            <tr>
+              <td>Nguồn +5V BEC (M2, M3, M4 bọc co NC)</td>
+              <td class="num">Chỉ ESC M1 → 5V &amp; HC-05</td>
+            </tr>
+            <tr>
+              <td>MPU-6050 (Tâm 0,0 — Bus I2C1 0x68)</td>
+              <td class="num">SCL:PB6 | SDA:PB7 | INT:PB8</td>
+            </tr>
+            <tr>
+              <td>VL53L0X (Mũi dưới — Bus I2C2 0x29)</td>
+              <td class="num">SCL:PB10 | SDA:PB3 | INT:PB9 | XSHUT:PB5</td>
+            </tr>
+            <tr>
+              <td>HC-05 V3.0 (6 chân) &amp; Chia áp VBAT</td>
+              <td class="num">RXD:PA2 | TXD:PA3 | STATE:PA5 | VBAT:PA4</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </aside>
+  </div>
+
+  <script src="./web_3d_drone_8inch/three.min.js"></script>
+  <script src="./web_3d_drone_8inch/app.js"></script>
+</body>
+</html>
