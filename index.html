@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>STM32F411 BlackPill Cockpit &amp; BLE Test Dashboard</title>
+<title>Buồng lái BLE — STM32F411 BlackPill Flight Test Dashboard</title>
 <style>
   :root {
     color-scheme: dark;
@@ -52,9 +52,9 @@
     border: 0;
   }
 
+
   /* ==================== GLOBAL TOP NAVIGATION BAR (3 PAGES) ==================== */
   .site-nav-bar {
-    flex-shrink: 0;
     width: 100%;
     display: flex;
     align-items: center;
@@ -64,6 +64,8 @@
     padding: 5px 14px;
     background: #060a12;
     border-bottom: 1px solid #1e2d46;
+    position: sticky;
+    top: 0;
     z-index: 40;
   }
 
@@ -90,12 +92,14 @@
     background: #111c30;
     border: 1px solid #263854;
     border-radius: 7px;
-    padding: 4px 12px;
+    padding: 5px 12px;
+    min-block-size: 28px;
+    display: inline-flex;
+    align-items: center;
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
     white-space: nowrap;
-    touch-action: manipulation;
     transition: background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
   }
 
@@ -110,12 +114,560 @@
     outline-offset: 2px;
   }
 
-  .site-nav-link.is-active {
+  .site-nav-link.is-active,
+  .site-nav-link[aria-current="page"] {
     background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
     border-color: #38bdf8;
     color: #ffffff;
     font-weight: 700;
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+  }
+
+  @media (forced-colors: active) {
+    .site-nav-link.is-active,
+    .site-nav-link[aria-current="page"] {
+      border: 2px solid Highlight;
+      outline: 2px solid Highlight;
+    }
+  }
+
+  .gatt-tx-select {
+    background: var(--bg-terminal);
+    color: var(--accent-teal);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 3px 8px;
+    min-block-size: 26px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 215px;
+  }
+
+  .gatt-tx-select:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+
+  .gatt-tx-select:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  .status-strip-right {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-pid {
+    border-color: rgba(34, 197, 94, 0.55) !important;
+    background: rgba(20, 83, 45, 0.45) !important;
+    color: #86efac !important;
+  }
+
+  .chip-pid[aria-pressed="false"] {
+    border-color: rgba(245, 158, 11, 0.55) !important;
+    background: rgba(66, 32, 6, 0.5) !important;
+    color: #fde68a !important;
+  }
+
+  .ping-btn {
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+    min-block-size: 26px;
+  }
+
+
+  .stm32-diag-banner {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .stm32-diag-banner.is-warn {
+    background: rgba(127, 29, 29, 0.35);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #fecaca;
+  }
+
+  .stm32-diag-banner.is-ok {
+    background: rgba(20, 83, 45, 0.32);
+    border-color: rgba(74, 222, 128, 0.5);
+    color: #bbf7d0;
+  }
+
+
+
+  .pid-speed-bar {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pid-speed-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .pid-speed-val {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-teal);
+  }
+
+  .pid-speed-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pid-speed-controls input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-teal);
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .pid-tune-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 10px 6px;
+  }
+
+  .pid-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pid-field label {
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .pid-field input {
+    width: 100%;
+    background: var(--bg-terminal);
+    color: var(--text-primary);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pid-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 4px 10px 8px;
+  }
+
+  .live-pwm-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .live-pwm-pill {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 5px;
+    text-align: center;
+    font-family: Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  .live-pwm-pill span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .live-pwm-pill strong {
+    color: var(--accent-blue);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  /* ==================== TILT ANGLE CONTROL PANEL (0/45/90/135/180 DEG) ==================== */
+  .tilt-ctrl-grid {
+    display: grid;
+    grid-template-columns: 162px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .tilt-dial-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tilt-dial-svg {
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #0d192b 0%, #060b14 78%);
+    border: 2px solid var(--border-bright);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 0 16px rgba(56, 189, 248, 0.14);
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #tilt-svg-target,
+    #tilt-svg-actual {
+      transition: transform 0.18s ease-out;
+    }
+  }
+
+  .tilt-dial-caption {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .tilt-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .tilt-target-pill {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+
+  .tilt-target-pill.is-high {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(251, 191, 36, 0.6);
+    color: #fde68a;
+  }
+
+  .tilt-target-pill.is-invert {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #fecaca;
+  }
+
+  .tilt-axis-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tilt-axis-toolbar [role="group"] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tilt-toolbar-sep {
+    width: 1px;
+    height: 20px;
+    border-inline-start: 1px solid var(--border-bright);
+    margin: 0 2px;
+  }
+
+  .tilt-axis-btn {
+    min-block-size: 32px;
+    min-inline-size: 40px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border-bright);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .tilt-axis-btn[aria-pressed="true"] {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent-blue);
+    color: #e0f2fe;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+
+  .tilt-axis-btn.btn-sign[aria-pressed="true"] {
+    background: rgba(192, 132, 252, 0.2);
+    border-color: var(--accent-purple);
+    color: #f3e8ff;
+    box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.4);
+  }
+
+  .tilt-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .tilt-angle-btn {
+    min-block-size: 52px;
+    min-inline-size: 44px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: var(--bg-terminal);
+    border: 1.5px solid var(--border-bright);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font-family: Consolas, monospace;
+  }
+
+  .tilt-angle-btn .tilt-deg-num {
+    font-size: 15.5px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .tilt-angle-btn .tilt-deg-sub {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.1px;
+  }
+
+  .tilt-angle-btn[data-tilt-tier="zero"]  { border-color: rgba(34, 197, 94, 0.45); }
+  .tilt-angle-btn[data-tilt-tier="a45"]   { border-color: rgba(56, 189, 248, 0.45); }
+  .tilt-angle-btn[data-tilt-tier="a90"]   { border-color: rgba(245, 158, 11, 0.5); }
+  .tilt-angle-btn[data-tilt-tier="a135"]  { border-color: rgba(249, 115, 22, 0.55); }
+  .tilt-angle-btn[data-tilt-tier="a180"]  { border-color: rgba(239, 68, 68, 0.55); }
+
+  .tilt-angle-btn[data-tilt-tier="zero"][aria-pressed="true"] {
+    background: rgba(20, 83, 45, 0.55);
+    border-color: #4ade80;
+    color: #dcfce7;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+  }
+
+  .tilt-angle-btn[data-tilt-tier="a45"][aria-pressed="true"] {
+    background: rgba(12, 74, 110, 0.6);
+    border-color: #38bdf8;
+    color: #e0f2fe;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.38);
+  }
+
+  .tilt-angle-btn[data-tilt-tier="a90"][aria-pressed="true"] {
+    background: rgba(120, 53, 15, 0.6);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.38);
+  }
+
+  .tilt-angle-btn[data-tilt-tier="a135"][aria-pressed="true"] {
+    background: rgba(124, 45, 18, 0.65);
+    border-color: #fb923c;
+    color: #ffedd5;
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.4);
+  }
+
+  .tilt-angle-btn[data-tilt-tier="a180"][aria-pressed="true"] {
+    background: rgba(127, 29, 29, 0.68);
+    border-color: #f87171;
+    color: #fee2e2;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.45);
+  }
+
+  .tilt-angle-btn[aria-pressed="true"] .tilt-deg-sub {
+    color: inherit;
+    opacity: 0.9;
+  }
+
+  @media (hover: hover) {
+    .tilt-angle-btn:hover,
+    .tilt-axis-btn:hover {
+      filter: brightness(1.16);
+    }
+  }
+
+  .tilt-angle-btn:focus-visible,
+  .tilt-axis-btn:focus-visible,
+  .tilt-range-slider:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 3px;
+  }
+
+  .tilt-slider-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+  }
+
+  .tilt-slider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .tilt-range-slider {
+    --slider-track-size: 7px;
+    --slider-thumb-size: 18px;
+    --slider-track-color: #1e293b;
+    --slider-fill-color: #38bdf8;
+    --slider-thumb-color: #e0f2fe;
+    --attr-min: -180;
+    --attr-max: 180;
+    --control-value: 0;
+    --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .tilt-range-slider::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  .tilt-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 2px solid var(--slider-fill-color);
+    border-radius: 50%;
+    background: var(--slider-thumb-color);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+  }
+
+  .tilt-range-slider::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: 999px;
+    background: var(--slider-track-color);
+  }
+
+  .tilt-range-slider::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: 999px;
+    background: var(--slider-fill-color);
+  }
+
+  .tilt-range-slider::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid var(--slider-fill-color);
+    border-radius: 50%;
+    background: var(--slider-thumb-color);
+  }
+
+  .tilt-fine-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tilt-fine-input {
+    width: 82px;
+    background: #0b1322;
+    color: var(--text-primary);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .tilt-warn-note {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+
+  @media (max-width: 720px) {
+    .tilt-ctrl-grid {
+      grid-template-columns: 1fr;
+    }
+    .tilt-preset-grid {
+      gap: 5px;
+    }
+    .tilt-angle-btn .tilt-deg-num {
+      font-size: 13.5px;
+    }
+  }
+
+  .ping-btn[aria-pressed="false"] {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #94a3b8 !important;
   }
 
   .app-shell {
@@ -425,7 +977,8 @@
   .cockpit-stage.mode-mpu .throttle-col,
   .cockpit-stage.mode-mpu #panel-vl53,
   .cockpit-stage.mode-tof .throttle-col,
-  .cockpit-stage.mode-tof #panel-mpu {
+  .cockpit-stage.mode-tof #panel-mpu,
+  .cockpit-stage.mode-tof #panel-tilt-ctrl {
     display: none;
   }
 
@@ -925,7 +1478,7 @@
 
   .arm-land-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
   }
 
@@ -1852,7 +2405,7 @@
     }
 
     .arm-land-row {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 6px;
     }
 
@@ -1973,30 +2526,8 @@
       overflow: hidden;
     }
 
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .site-nav-bar {
-      padding: 2px 8px;
-      gap: 6px;
-    }
-
-    .site-nav-brand {
-      display: none;
-    }
-
-    .site-nav-link {
-      padding: 2px 8px;
-      font-size: 10.5px;
-    }
-
     .app-shell {
-      flex: 1;
-      height: auto;
-      min-height: 0;
-      width: 100%;
+      height: 100dvh;
       max-width: 100%;
       overflow: hidden;
       padding: 4px calc(8px + env(safe-area-inset-right, 0px)) 4px calc(8px + env(safe-area-inset-left, 0px));
@@ -2235,6 +2766,10 @@
     .safety-note-box,
     .lever-caption-hint,
     .num-input-hint,
+    .site-nav-bar,
+    .stm32-diag-banner,
+    .live-pwm-strip,
+    .pid-speed-bar,
     .preset-safe-section,
     .terminal-card,
     .mobile-sticky-disarm {
@@ -2295,7 +2830,7 @@
     }
 
     .arm-land-row {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 5px;
     }
 
@@ -2387,7 +2922,7 @@
 </style>
 </head>
 <body>
-<nav class="site-nav-bar" aria-label="Điều hướng giữa 3 trang dự án Drone">
+<nav class="site-nav-bar" aria-label="Điều hướng dự án Drone">
   <span class="site-nav-brand">DRONE PROJECT HUB</span>
   <div class="site-nav-links">
     <a href="index.html" class="site-nav-link is-active" aria-current="page">Buồng lái BLE</a>
@@ -2402,7 +2937,7 @@
       <div class="brand-badge" aria-hidden="true">BLE</div>
       <div>
         <h1 class="brand-title">STM32F411 BlackPill — Buồng lái Drone &amp; Test Cảm biến BLE</h1>
-        <p class="brand-subtitle">Web Bluetooth API (0xFFE0 / 0xFFE1 · PING 500ms) · MPU-6050 (I2C1) · VL53L0X (I2C2) · TIM3 4× ESC</p>
+        <p class="brand-subtitle">Web Bluetooth API (Auto TX/RX · 0xFFE0/FFE5/FFF0/NUS · PING 500ms) · MPU-6050 (I2C1) · VL53L0X (I2C2) · TIM3 4× ESC 400Hz (GA &amp; PID 0–1000 cấp · 1 µs/cấp · 38400 bps)</p>
       </div>
     </div>
 
@@ -2455,7 +2990,10 @@
     </div>
 
     <div class="nav-meta">
-      <span id="ble-char-badge" class="area-tag" style="color: var(--accent-teal);">GATT: 0xFFE0 / 0xFFE1</span>
+      <select id="tx-char-select" class="gatt-tx-select" aria-label="Chọn kênh ghi BLE TX" title="Chọn Characteristic ghi lệnh TX tới HC-05" disabled>
+        <option value="">TX: Chờ kết nối BLE</option>
+      </select>
+      <span id="ble-char-badge" class="area-tag" style="color: var(--accent-teal);">GATT: Chờ BLE</span>
       <span id="fps-counter-text">Tốc độ mẫu: 0 Hz</span>
     </div>
   </nav>
@@ -2479,7 +3017,7 @@
 
         <div class="mpu-main-grid">
           <div class="horizon-box">
-            <svg class="horizon-svg" viewBox="-110 -110 220 220" aria-label="Đồng hồ đường chân trời nhân tạo hiển thị góc Roll và Pitch">
+            <svg class="horizon-svg" role="img" viewBox="-110 -110 220 220" aria-label="Đồng hồ đường chân trời nhân tạo hiển thị góc Roll và Pitch">
               <defs>
                 <clipPath id="horizon-clip">
                   <circle cx="0" cy="0" r="100"/>
@@ -2568,7 +3106,7 @@
 
         <div class="chart-panel">
           <div class="chart-header">
-            <span style="font-weight: 700; color: var(--text-primary);">Biểu đồ Roll &amp; Pitch (-60° đến +60°)</span>
+            <span id="imu-chart-title" style="font-weight: 700; color: var(--text-primary);">Biểu đồ Roll &amp; Pitch (-60° đến +60°)</span>
             <div class="chart-legend">
               <span><i class="legend-dot" style="background: var(--accent-blue);"></i>Roll (°)</span>
               <span><i class="legend-dot" style="background: var(--accent-green);"></i>Pitch (°)</span>
@@ -2576,6 +3114,123 @@
           </div>
           <div class="chart-canvas-wrap">
             <canvas id="imu-chart-canvas" class="realtime-chart-canvas" aria-label="Biểu đồ đường thời gian thực của góc Roll và Pitch"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TẦNG GIỮA: ĐIỀU KHIỂN GÓC NGHIÊNG DRONE (0° · 45° · 90° · 135° · 180°) -->
+      <section id="panel-tilt-ctrl" class="card tilt-ctrl-card" aria-labelledby="tilt-ctrl-title">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="area-tag" style="color: var(--accent-amber);">TILT TEST BENCH · ±180°</span>
+            <h2 id="tilt-ctrl-title" class="card-title">Điều Khiển Góc Nghiêng Drone (45° · 90° · 135° · 180°)</h2>
+          </div>
+          <span id="tilt-target-pill" class="tilt-target-pill" role="status" aria-live="polite">
+            Mục tiêu: R 0° · P 0°
+          </span>
+        </div>
+
+        <div class="tilt-ctrl-grid">
+          <!-- Thước đo góc 360° & hình chiếu khung Drone trực quan -->
+          <div class="tilt-dial-col">
+            <svg class="tilt-dial-svg" viewBox="-100 -100 200 200" role="img" aria-label="Biểu đồ góc nghiêng đặt và góc nghiêng thực tế của drone từ -180 đến +180 độ">
+              <!-- Vòng chia độ 45° / 90° / 135° / 180° -->
+              <circle cx="0" cy="0" r="82" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="56" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4"/>
+              <line x1="-82" y1="0" x2="82" y2="0" stroke="#1e293b" stroke-width="1"/>
+              <line x1="0" y1="-82" x2="0" y2="82" stroke="#1e293b" stroke-width="1"/>
+              <line x1="-58" y1="-58" x2="58" y2="58" stroke="#17253a" stroke-width="1"/>
+              <line x1="-58" y1="58" x2="58" y2="-58" stroke="#17253a" stroke-width="1"/>
+
+              <!-- Nhãn mốc độ quanh vòng tròn -->
+              <text x="0" y="-86" text-anchor="middle" fill="#4ade80" font-size="10" font-family="Consolas" font-weight="800">0°</text>
+              <text x="67" y="-58" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="Consolas" font-weight="700">45°</text>
+              <text x="90" y="3" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-family="Consolas" font-weight="700">90°</text>
+              <text x="67" y="67" text-anchor="middle" fill="#fb923c" font-size="9.5" font-family="Consolas" font-weight="700">135°</text>
+              <text x="0" y="95" text-anchor="middle" fill="#f87171" font-size="10" font-family="Consolas" font-weight="800">180°</text>
+              <text x="-67" y="-58" text-anchor="middle" fill="#64748b" font-size="9" font-family="Consolas" font-weight="700">-45°</text>
+              <text x="-89" y="3" text-anchor="middle" fill="#64748b" font-size="9" font-family="Consolas" font-weight="700">-90°</text>
+              <text x="-67" y="67" text-anchor="middle" fill="#64748b" font-size="9" font-family="Consolas" font-weight="700">-135°</text>
+
+              <!-- Kim & thanh mục tiêu (nét đứt vàng) -->
+              <g id="tilt-svg-target" transform="rotate(0)">
+                <line x1="-52" y1="0" x2="52" y2="0" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3" opacity="0.85"/>
+                <line x1="0" y1="0" x2="0" y2="-74" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="4 3"/>
+                <polygon points="0,-82 -5,-70 5,-70" fill="#fbbf24"/>
+              </g>
+
+              <!-- Hình chiếu khung Drone thực tế (xoay theo góc MPU-6050) -->
+              <g id="tilt-svg-actual" transform="rotate(0)">
+                <line x1="0" y1="0" x2="0" y2="-46" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="0,-54 -4.5,-44 4.5,-44" fill="#38bdf8"/>
+                <!-- Thân khung & 2 cánh motor -->
+                <rect x="-46" y="-4" width="92" height="8" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+                <rect x="-54" y="-12" width="16" height="4" rx="2" fill="#22c55e"/>
+                <rect x="38" y="-12" width="16" height="4" rx="2" fill="#22c55e"/>
+                <line x1="-46" y1="-8" x2="-46" y2="-4" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="46" y1="-8" x2="46" y2="-4" stroke="#94a3b8" stroke-width="2.5"/>
+                <circle cx="0" cy="0" r="7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+                <circle cx="0" cy="0" r="2.8" fill="#4ade80"/>
+              </g>
+            </svg>
+            <div id="tilt-dial-caption" class="tilt-dial-caption">
+              Trục Roll · Đặt: 0.0°<br>Thực tế: +0.0°
+            </div>
+          </div>
+
+          <!-- Cụm nút chọn trục + 5 mức góc 0/45/90/135/180 + thanh trượt mịn -->
+          <div class="tilt-controls-col">
+            <div id="tilt-axis-toolbar" class="tilt-axis-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Chọn trục và chiều góc nghiêng" aria-controls="panel-tilt-ctrl">
+              <div role="group" aria-label="Trục nghiêng">
+                <button type="button" id="btn-tilt-axis-roll" class="tilt-axis-btn" data-tilt-axis="roll" aria-pressed="true">Trục Roll (Trái/Phải)</button>
+                <button type="button" id="btn-tilt-axis-pitch" class="tilt-axis-btn" data-tilt-axis="pitch" aria-pressed="false">Trục Pitch (Chúi/Ngửa)</button>
+              </div>
+              <span class="tilt-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+              <div role="group" aria-label="Chiều góc">
+                <button type="button" id="btn-tilt-sign" class="tilt-axis-btn btn-sign" aria-pressed="false" title="Đảo dấu góc mục tiêu giữa chiều dương (+) và chiều âm (-)">Chiều: + (Dương)</button>
+              </div>
+            </div>
+
+            <div class="tilt-preset-grid" role="group" aria-label="Chọn nhanh góc nghiêng 0, 45, 90, 135, 180 độ">
+              <button type="button" class="tilt-angle-btn" data-tilt-preset="0" data-tilt-tier="zero" aria-pressed="true">
+                <span class="tilt-deg-num">0°</span>
+                <span class="tilt-deg-sub">Phẳng</span>
+              </button>
+              <button type="button" class="tilt-angle-btn" data-tilt-preset="45" data-tilt-tier="a45" aria-pressed="false">
+                <span class="tilt-deg-num">+45°</span>
+                <span class="tilt-deg-sub">Nghiêng</span>
+              </button>
+              <button type="button" class="tilt-angle-btn" data-tilt-preset="90" data-tilt-tier="a90" aria-pressed="false">
+                <span class="tilt-deg-num">+90°</span>
+                <span class="tilt-deg-sub">Vuông góc</span>
+              </button>
+              <button type="button" class="tilt-angle-btn" data-tilt-preset="135" data-tilt-tier="a135" aria-pressed="false">
+                <span class="tilt-deg-num">+135°</span>
+                <span class="tilt-deg-sub">Lật chéo</span>
+              </button>
+              <button type="button" class="tilt-angle-btn" data-tilt-preset="180" data-tilt-tier="a180" aria-pressed="false">
+                <span class="tilt-deg-num">+180°</span>
+                <span class="tilt-deg-sub">Lật ngửa</span>
+              </button>
+            </div>
+
+            <div class="tilt-slider-block">
+              <div class="tilt-slider-top">
+                <label for="tilt-angle-slider">Tinh chỉnh góc tự do (-180° đến +180° · lệnh TILT,R,P)</label>
+                <span id="tilt-slider-val" style="font-family: Consolas, monospace; color: var(--accent-blue); font-weight: 800;">0°</span>
+              </div>
+              <input type="range" id="tilt-angle-slider" class="tilt-range-slider" min="-180" max="180" step="1" value="0" aria-valuetext="0 độ trục Roll">
+              <form id="tilt-fine-form" class="tilt-fine-form">
+                <label for="tilt-fine-input" style="font-size: 11px; color: var(--text-secondary); font-weight: 700;">Nhập góc (°):</label>
+                <input type="number" id="tilt-fine-input" class="tilt-fine-input" min="-180" max="180" step="1" value="0" inputmode="numeric">
+                <button type="submit" id="btn-tilt-send" class="chip-btn" style="background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe;">Đặt góc</button>
+                <button type="button" id="btn-tilt-reset" class="chip-btn" style="background:#064e3b;border-color:#22c55e;color:#dcfce7;">Về 0° (Cân bằng)</button>
+              </form>
+            </div>
+
+            <div class="tilt-warn-note">
+              <strong>Lưu ý giàn kẹp test:</strong> Các mức <strong>45° / 90° / 135° / 180°</strong> chỉ dùng khi cố định drone trên giàn kẹp 1 trục hoặc chạy Demo (khi đặt &gt;30°, STM32 tạm mở khóa giới hạn ngắt nghiêng 65°). Nhấn <strong>DISARM (Space)</strong> sẽ tự động đưa góc mục tiêu về <strong>0°</strong>.
+            </div>
           </div>
         </div>
       </section>
@@ -2664,7 +3319,7 @@
       <section id="panel-throttle" class="card cockpit-right-card">
         <div class="card-header">
           <div class="card-title-wrap">
-            <span class="area-tag" style="color: var(--accent-amber);">TIM3 · 100 CẤP</span>
+            <span class="area-tag" style="color: var(--accent-amber);">TIM3 · 1000 CẤP</span>
             <h2 id="cockpit-throttle-title" class="card-title">Bảng Điều Khiển Ga &amp; An Toàn</h2>
           </div>
           <span class="pin-hint">M1(A6)·M2(A7)·M3(B0)·M4(B1)</span>
@@ -2675,22 +3330,50 @@
           <span id="flight-state-badge" class="flight-state-badge state-disarmed" role="status" aria-live="polite">
             DISARMED
           </span>
-          <div class="ping-indicator" title="Nhịp tim tự động gửi PING\n mỗi 500ms khi kết nối BLE">
-            <span id="ping-dot" class="ping-dot" aria-hidden="true"></span>
-            <span id="ping-text">PING: Chờ BLE</span>
+          <div class="status-strip-right">
+            <button type="button" id="btn-pid-toggle" class="chip-btn chip-pid" aria-pressed="true" title="Bật/Tắt PID tự cân bằng góc nghiêng (PID,1 / PID,0)">
+              PID: BẬT
+            </button>
+            <button type="button" id="btn-ping-toggle" class="ping-indicator ping-btn" aria-pressed="false" title="Bấm để Bật/Tắt Failsafe mất sóng 5s &amp; nhịp tim PING 1s (FS,1 / FS,0)">
+              <span id="ping-dot" class="ping-dot" aria-hidden="true"></span>
+              <span id="ping-text">FS 5s: TẮT</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="stm32-status-banner" class="stm32-diag-banner" role="status" aria-live="polite">
+          Trạng thái STM32: Chờ kết nối BLE (Failsafe 5s đang TẮT để test mượt).
+        </div>
+
+        <div id="live-pwm-strip" class="live-pwm-strip" aria-label="Xung PWM thực tế 4 motor từ STM32">
+          <div class="live-pwm-pill"><span>M1 (A6)</span><strong id="live-pwm-1">1000 µs</strong></div>
+          <div class="live-pwm-pill"><span>M2 (A7)</span><strong id="live-pwm-2">1000 µs</strong></div>
+          <div class="live-pwm-pill"><span>M3 (B0)</span><strong id="live-pwm-3">1000 µs</strong></div>
+          <div class="live-pwm-pill"><span>M4 (B1)</span><strong id="live-pwm-4">1000 µs</strong></div>
+        </div>
+
+        <div class="pid-speed-bar">
+          <div class="pid-speed-top">
+            <label for="pid-speed-slider">Tốc độ cân bằng PID (0 – 1000 cấp · từ từ → nhanh)</label>
+            <span id="pid-speed-val" class="pid-speed-val">300 / 1000 (Êm)</span>
+          </div>
+          <div class="pid-speed-controls">
+            <button type="button" class="chip-btn" data-pidspd-delta="-25">-25</button>
+            <input type="range" id="pid-speed-slider" min="0" max="1000" step="5" value="300" aria-label="Tốc độ cân bằng PID từ 0 đến 1000 cấp">
+            <button type="button" class="chip-btn" data-pidspd-delta="25">+25</button>
+            <button type="button" class="chip-btn" data-pidspd-preset="150">150</button>
+            <button type="button" class="chip-btn" data-pidspd-preset="300">300</button>
+            <button type="button" class="chip-btn" data-pidspd-preset="500">500</button>
           </div>
         </div>
 
         <!-- Cụm điều khiển: Desktop xếp dọc; Mobile Portrait cần ga trái + nút phải; Mobile Landscape cần ga mép phải -->
         <div class="throttle-layout-grid">
-          <!-- 3 Nút lớn: ARM / TỰ HẠ CÁNH (LAND) / DISARM (Khẩn cấp - Space) -->
+          <!-- 2 Nút lớn: ARM / DISARM (Khẩn cấp - Space) -->
           <div class="safety-btn-stack">
             <div class="arm-land-row">
               <button type="button" id="btn-motor-arm" class="btn-arm-large">
                 ARM (Mở khóa)
-              </button>
-              <button type="button" id="btn-motor-land" class="btn-land-large">
-                TỰ HẠ CÁNH (LAND)
               </button>
             </div>
             <button type="button" id="btn-motor-disarm" class="btn-disarm-huge">
@@ -2705,15 +3388,15 @@
             <div class="lever-column">
               <div class="vertical-lever-assembly">
                 <div class="lever-ticks" aria-hidden="true">
-                  <span>100</span>
-                  <span>80</span>
-                  <span>60</span>
-                  <span>40</span>
-                  <span>20</span>
+                  <span>1000</span>
+                  <span>800</span>
+                  <span>600</span>
+                  <span>400</span>
+                  <span>200</span>
                   <span>0</span>
                 </div>
 
-                <div id="vertical-lever-track" class="lever-track-wrap" role="slider" tabindex="0" aria-label="Cần gạt ga dọc từ 0 đến 100 cấp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Cấp 0 trên 100 (1000 microgiây)" title="Kéo LÊN tăng ga (0→100), kéo XUỐNG giảm về 0">
+                <div id="vertical-lever-track" class="lever-track-wrap" role="slider" tabindex="0" aria-label="Cần gạt ga dọc từ 0 đến 1000 cấp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" aria-valuetext="Cấp 0 trên 1000 (1000 microgiây)" title="Kéo LÊN tăng ga (0→1000, 1 µs/cấp), kéo XUỐNG giảm về 0">
                   <div class="lever-track-inner">
                     <div id="lever-gradient-fill" class="lever-gradient-fill"></div>
                   </div>
@@ -2745,20 +3428,20 @@
                 <div class="throttle-gauge-top">
                   <div class="throttle-cap-readout">
                     <span id="master-level-text" class="throttle-cap-big">0</span>
-                    <span class="throttle-cap-sub">/ 100</span>
+                    <span class="throttle-cap-sub">/ 1000</span>
                   </div>
                   <span id="master-pwm-text" class="throttle-pwm-badge">1000 µs</span>
                 </div>
-                <div class="throttle-bar-track" role="progressbar" aria-label="Mức ga hiện tại từ 0 đến 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="throttle-bar-progressbar">
+                <div class="throttle-bar-track" role="progressbar" aria-label="Mức ga hiện tại từ 0 đến 1000" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" id="throttle-bar-progressbar">
                   <div id="throttle-bar-fill" class="throttle-bar-fill"></div>
                 </div>
               </div>
 
               <!-- Hộp 2: Ô nhập thẳng cấp độ (0 - 100) + nút Đặt ga (hỗ trợ Enter) -->
               <div class="finetune-section">
-                <label for="throttle-num-input" class="finetune-title">Nhập thẳng cấp độ (0 – 100)</label>
+                <label for="throttle-num-input" class="finetune-title">Nhập thẳng cấp độ (0 – 1000 · 1 µs/cấp)</label>
                 <form id="throttle-num-form" class="num-input-form">
-                  <input type="number" id="throttle-num-input" class="num-throttle-input" min="0" max="100" step="1" value="0" inputmode="numeric">
+                  <input type="number" id="throttle-num-input" class="num-throttle-input" min="0" max="1000" step="1" value="0" inputmode="numeric">
                   <button type="submit" id="btn-set-ga" class="btn-set-ga">Đặt ga</button>
                 </form>
                 <span class="num-input-hint" style="font-size: 11px; color: var(--text-muted);">Gõ số rồi nhấn Enter để đồng bộ cần gạt &amp; gửi lệnh GA.</span>
@@ -2768,10 +3451,10 @@
               <div class="finetune-section">
                 <span class="finetune-title">Tăng / Giảm nhanh</span>
                 <div class="step-grid-4">
-                  <button type="button" class="btn-step-mini" data-throttle-delta="-5">-5</button>
+                  <button type="button" class="btn-step-mini" data-throttle-delta="-10">-10</button>
                   <button type="button" class="btn-step-mini" data-throttle-delta="-1">-1</button>
                   <button type="button" class="btn-step-mini" data-throttle-delta="1">+1</button>
-                  <button type="button" class="btn-step-mini" data-throttle-delta="5">+5</button>
+                  <button type="button" class="btn-step-mini" data-throttle-delta="10">+10</button>
                 </div>
               </div>
 
@@ -2780,9 +3463,9 @@
                 <span class="finetune-title">Chọn nhanh mức an toàn</span>
                 <div class="step-grid-4">
                   <button type="button" class="btn-preset-safe btn-preset-zero" data-throttle-preset="0">0</button>
-                  <button type="button" class="btn-preset-safe" data-throttle-preset="15">15</button>
-                  <button type="button" class="btn-preset-safe" data-throttle-preset="30">30</button>
-                  <button type="button" class="btn-preset-safe" data-throttle-preset="50">50</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="150">150</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="250">250</button>
+                  <button type="button" class="btn-preset-safe" data-throttle-preset="300">300</button>
                 </div>
               </div>
 
@@ -2803,7 +3486,7 @@
                         <label for="motor-slider-1" class="motor-mini-name">M1 (A6 · CCW)</label>
                         <span id="motor-val-1" class="motor-mini-val">0 (1000µs)</span>
                       </div>
-                      <input type="range" id="motor-slider-1" class="ind-range" data-motor-id="1" min="0" max="100" step="1" value="0" aria-valuetext="Motor M1 cấp 0 (1000 microgiây)">
+                      <input type="range" id="motor-slider-1" class="ind-range" data-motor-id="1" min="0" max="1000" step="1" value="0" aria-valuetext="Motor M1 cấp 0 (1000 microgiây)">
                     </div>
 
                     <div class="motor-mini-card">
@@ -2811,7 +3494,7 @@
                         <label for="motor-slider-2" class="motor-mini-name">M2 (A7 · CW)</label>
                         <span id="motor-val-2" class="motor-mini-val">0 (1000µs)</span>
                       </div>
-                      <input type="range" id="motor-slider-2" class="ind-range" data-motor-id="2" min="0" max="100" step="1" value="0" aria-valuetext="Motor M2 cấp 0 (1000 microgiây)">
+                      <input type="range" id="motor-slider-2" class="ind-range" data-motor-id="2" min="0" max="1000" step="1" value="0" aria-valuetext="Motor M2 cấp 0 (1000 microgiây)">
                     </div>
 
                     <div class="motor-mini-card">
@@ -2819,7 +3502,7 @@
                         <label for="motor-slider-3" class="motor-mini-name">M3 (B0 · CW)</label>
                         <span id="motor-val-3" class="motor-mini-val">0 (1000µs)</span>
                       </div>
-                      <input type="range" id="motor-slider-3" class="ind-range" data-motor-id="3" min="0" max="100" step="1" value="0" aria-valuetext="Motor M3 cấp 0 (1000 microgiây)">
+                      <input type="range" id="motor-slider-3" class="ind-range" data-motor-id="3" min="0" max="1000" step="1" value="0" aria-valuetext="Motor M3 cấp 0 (1000 microgiây)">
                     </div>
 
                     <div class="motor-mini-card">
@@ -2827,9 +3510,50 @@
                         <label for="motor-slider-4" class="motor-mini-name">M4 (B1 · CCW)</label>
                         <span id="motor-val-4" class="motor-mini-val">0 (1000µs)</span>
                       </div>
-                      <input type="range" id="motor-slider-4" class="ind-range" data-motor-id="4" min="0" max="100" step="1" value="0" aria-valuetext="Motor M4 cấp 0 (1000 microgiây)">
+                      <input type="range" id="motor-slider-4" class="ind-range" data-motor-id="4" min="0" max="1000" step="1" value="0" aria-valuetext="Motor M4 cấp 0 (1000 microgiây)">
                     </div>
                   </div>
+                </details>
+
+                <details id="pid-tune-details" class="ind-motors-details">
+                  <summary class="ind-motors-summary">
+                    <span>Tinh chỉnh PID 8-inch &amp; Hướng trục MPU-6050 (Live BLE)</span>
+                  </summary>
+
+                  <form id="pid-tune-form" novalidate>
+                    <div class="pid-tune-grid">
+                      <div class="pid-field">
+                        <label for="pid-kp-input">Rate P (0.05–1.50)</label>
+                        <input type="number" id="pid-kp-input" min="0.05" max="1.50" step="0.01" value="0.45">
+                      </div>
+                      <div class="pid-field">
+                        <label for="pid-ki-input">Rate I (0.00–0.80)</label>
+                        <input type="number" id="pid-ki-input" min="0.00" max="0.80" step="0.01" value="0.15">
+                      </div>
+                      <div class="pid-field">
+                        <label for="pid-kd-input">Rate D (0.000–0.030)</label>
+                        <input type="number" id="pid-kd-input" min="0.0000" max="0.0300" step="0.0001" value="0.0040">
+                      </div>
+                      <div class="pid-field">
+                        <label for="pid-ang-input">Angle P (0.5–6.0)</label>
+                        <input type="number" id="pid-ang-input" min="0.5" max="6.0" step="0.1" value="2.0">
+                      </div>
+                    </div>
+
+                    <div class="pid-actions-row">
+                      <button type="submit" id="btn-pid-apply" class="chip-btn" style="background:#064e3b;border-color:#22c55e;color:#dcfce7;">Gửi PID xuống STM32</button>
+                      <button type="button" class="chip-btn" data-pid-preset="0.20,0.06,0.0020,1.6">Rất êm</button>
+                      <button type="button" class="chip-btn" data-pid-preset="0.32,0.12,0.0045,2.2">8&quot; Chuẩn</button>
+                      <button type="button" class="chip-btn" data-pid-preset="0.45,0.16,0.0060,2.8">Chắc tay</button>
+                    </div>
+
+                    <div class="pid-actions-row" style="border-top:1px solid var(--border);padding-top:6px;">
+                      <button type="button" id="btn-axis-roll" class="chip-btn" aria-pressed="false">Roll: +1</button>
+                      <button type="button" id="btn-axis-pitch" class="chip-btn" aria-pressed="false">Pitch: +1</button>
+                      <button type="button" id="btn-axis-swap" class="chip-btn" aria-pressed="false">Đổi R↔P: TẮT</button>
+                      <button type="button" id="btn-pid-get" class="chip-btn">Đọc PID</button>
+                    </div>
+                  </form>
                 </details>
               </div>
             </div>
@@ -2880,17 +3604,21 @@
         <label for="custom-cmd-input" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">
           Lệnh gửi STM32:
         </label>
-        <input type="text" id="custom-cmd-input" class="cmd-input" placeholder="Nhập lệnh ('1', '0', ARM, LAND, DISARM, GA,15...)" autocomplete="off">
+        <input type="text" id="custom-cmd-input" class="cmd-input" placeholder="Nhập lệnh (ARM, DISARM, GA,15, STATUS, CAL, SCAN, PID,1...)" autocomplete="off">
         <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); cursor: pointer;">
-          <input type="checkbox" id="chk-append-newline">
-          Thêm \n
+          <input type="checkbox" id="chk-append-newline" checked>
+          Thêm \r\n
         </label>
         <button type="submit" id="btn-send-custom">Gửi lệnh</button>
 
         <div class="toolbar-group" style="margin-left: 4px;">
-          <button type="button" class="chip-btn" data-quick-cmd="1">1 (LED ON)</button>
-          <button type="button" class="chip-btn" data-quick-cmd="0">0 (LED OFF)</button>
-          <button type="button" class="chip-btn" data-quick-cmd="PING\n">PING</button>
+          <button type="button" class="chip-btn" data-quick-cmd="STATUS\r\n">STATUS</button>
+          <button type="button" class="chip-btn" data-quick-cmd="ZERO\r\n">ZERO 0°</button>
+          <button type="button" class="chip-btn" data-quick-cmd="CAL\r\n">CAL IMU</button>
+          <button type="button" class="chip-btn" data-quick-cmd="SCAN\r\n">SCAN I2C</button>
+          <button type="button" class="chip-btn" data-quick-cmd="1\r\n">1 (LED ON)</button>
+          <button type="button" class="chip-btn" data-quick-cmd="0\r\n">0 (LED OFF)</button>
+          <button type="button" class="chip-btn" data-quick-cmd="PING\r\n">PING</button>
         </div>
         <span id="tx-counter-text" class="pin-hint" style="margin-left: auto;">Đã gửi: 0 gói</span>
       </form>
@@ -2908,16 +3636,23 @@
 <script>
 (() => {
   const BLE_SERVICE_FFE0 = 0xFFE0;
+  const BLE_SERVICE_FFE5 = 0xFFE5;
+  const BLE_SERVICE_FFF0 = 0xFFF0;
   const BLE_CHAR_FFE1    = 0xFFE1;
   const BLE_SERVICE_NUS  = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-  const PING_INTERVAL_MS = 500;
+  const PING_INTERVAL_MS = 1000;
 
   let bleDevice = null;
   let bleServer = null;
   let notifyCharacteristic = null;
   let writeCharacteristic  = null;
+  let writableChars        = [];
   let bleWriteQueue = Promise.resolve();
+  let bleWriteInFlight = false;
+  let lastTxSentAt     = 0;
 
+  let pingEnabled    = false;
+  let pidEnabled     = true;
   let pingIntervalId = null;
   let pingFlashTimer = null;
   let pingCount = 0;
@@ -2971,6 +3706,7 @@
   const btnBleConnect     = document.getElementById("btn-ble-connect");
   const btnBleText        = document.getElementById("btn-ble-text");
   const btnDemoToggle     = document.getElementById("btn-demo-toggle");
+  const txCharSelect      = document.getElementById("tx-char-select");
   const bleCharBadge      = document.getElementById("ble-char-badge");
   const fpsCounterText    = document.getElementById("fps-counter-text");
 
@@ -3014,14 +3750,22 @@
 
   // Cockpit Throttle & Safety Elements
   const flightStateBadge     = document.getElementById("flight-state-badge");
+  const btnPidToggle         = document.getElementById("btn-pid-toggle");
+  const btnPingToggle        = document.getElementById("btn-ping-toggle");
   const pingDot              = document.getElementById("ping-dot");
   const pingText             = document.getElementById("ping-text");
+  const stm32StatusBanner    = document.getElementById("stm32-status-banner");
+  const livePwmEls = [
+    document.getElementById("live-pwm-1"),
+    document.getElementById("live-pwm-2"),
+    document.getElementById("live-pwm-3"),
+    document.getElementById("live-pwm-4")
+  ];
   const hdrPingDot           = document.getElementById("hdr-ping-dot");
   const hdrFlightBadge       = document.getElementById("hdr-flight-badge");
   const btnMobileDisarm      = document.getElementById("btn-mobile-disarm");
   const btnMobileChartsToggle = document.getElementById("btn-mobile-charts-toggle");
   const btnMotorArm          = document.getElementById("btn-motor-arm");
-  const btnMotorLand         = document.getElementById("btn-motor-land");
   const btnMotorDisarm       = document.getElementById("btn-motor-disarm");
   const verticalLeverTrack   = document.getElementById("vertical-lever-track");
   const leverGradientFill    = document.getElementById("lever-gradient-fill");
@@ -3124,11 +3868,30 @@
   }
 
   /* ==================== HEARTBEAT PING (500ms) ==================== */
+  function setStm32Banner(text, tone = "neutral") {
+    if (!stm32StatusBanner) return;
+    stm32StatusBanner.className = "stm32-diag-banner";
+    if (tone === "warn") stm32StatusBanner.classList.add("is-warn");
+    else if (tone === "ok") stm32StatusBanner.classList.add("is-ok");
+    stm32StatusBanner.textContent = text;
+  }
+
+  function updateLivePwmStrip(m1, m2, m3, m4) {
+    const vals = [m1, m2, m3, m4];
+    for (let i = 0; i < 4; i++) {
+      const el = livePwmEls[i];
+      if (!el) continue;
+      const us = Number(vals[i]) || 1000;
+      el.textContent = `${us} µs`;
+      el.style.color = us >= 1700 ? "var(--accent-red)" : (us > 1020 ? "var(--accent-green)" : "var(--accent-blue)");
+    }
+  }
+
   function flashPingDot(isDemo) {
     pingCount++;
     pingDot.classList.add("flash");
     if (hdrPingDot) hdrPingDot.classList.add("flash");
-    pingText.textContent = isDemo ? `PING Demo #${pingCount}` : `PING 500ms (#${pingCount})`;
+    pingText.textContent = isDemo ? `PING Demo #${pingCount}` : `FS 5s: BẬT (#${pingCount})`;
     if (pingFlashTimer) clearTimeout(pingFlashTimer);
     pingFlashTimer = setTimeout(() => {
       pingDot.classList.remove("flash");
@@ -3136,20 +3899,36 @@
     }, 170);
   }
 
+  function setPidUiState(on) {
+    pidEnabled = !!on;
+    if (btnPidToggle) {
+      btnPidToggle.setAttribute("aria-pressed", pidEnabled ? "true" : "false");
+      btnPidToggle.textContent = pidEnabled ? "PID: BẬT" : "PID: TẮT";
+    }
+  }
+
   function startPingHeartbeat(isDemoMode = false) {
     stopPingHeartbeat();
+    if (!pingEnabled && !isDemoMode) {
+      pingText.textContent = "FS 5s: TẮT";
+      return;
+    }
     pingCount = 0;
     const firePing = () => {
       if (isDemoMode) {
         if (!demoIntervalId) return;
         flashPingDot(true);
       } else {
-        if (!bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected || !writeCharacteristic) {
+        if (!pingEnabled || !bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected || !writeCharacteristic) {
           stopPingHeartbeat();
           return;
         }
+        // Không nhồi thêm PING nếu đang có lệnh BLE trên đường truyền hoặc vừa gửi lệnh (< 800ms)
+        if (bleWriteInFlight || (Date.now() - lastTxSentAt) < 800) {
+          return;
+        }
         flashPingDot(false);
-        sendBlePayload("PING\n", { silentLog: true });
+        sendBlePayload("PING\r\n", { silentLog: true });
       }
     };
     firePing();
@@ -3167,7 +3946,7 @@
     }
     pingDot.classList.remove("flash");
     if (hdrPingDot) hdrPingDot.classList.remove("flash");
-    pingText.textContent = "PING: Chờ BLE";
+    pingText.textContent = pingEnabled ? "FS 5s: BẬT" : "FS 5s: TẮT";
   }
 
   /* ==================== FLIGHT STATE BADGE ==================== */
@@ -3181,13 +3960,6 @@
         hdrFlightBadge.classList.add("state-armed");
         hdrFlightBadge.textContent = "ARMED";
       }
-    } else if (state === "landing") {
-      flightStateBadge.classList.add("state-landing");
-      flightStateBadge.textContent = "ĐANG TỰ HẠ CÁNH";
-      if (hdrFlightBadge) {
-        hdrFlightBadge.classList.add("state-landing");
-        hdrFlightBadge.textContent = "TỰ HẠ CÁNH";
-      }
     } else {
       flightStateBadge.classList.add("state-disarmed");
       flightStateBadge.textContent = "DISARMED";
@@ -3198,10 +3970,121 @@
     }
   }
 
+  /* ==================== TILT TARGET STATE (±180 DEG TEST BENCH) ==================== */
+  let tiltActiveAxis   = "roll"; // "roll" | "pitch"
+  let tiltSign         = 1;      // +1 | -1
+  let targetRollDeg    = 0;
+  let targetPitchDeg   = 0;
+  let lastDisplayRoll  = 0;
+  let lastDisplayPitch = 0;
+  let demoSimRoll      = 0;
+  let demoSimPitch     = 0;
+
+  const imuChartTitleEl  = document.getElementById("imu-chart-title");
+  const tiltTargetPillEl = document.getElementById("tilt-target-pill");
+  const tiltSvgTargetEl  = document.getElementById("tilt-svg-target");
+  const tiltSvgActualEl  = document.getElementById("tilt-svg-actual");
+  const tiltDialCapEl    = document.getElementById("tilt-dial-caption");
+  const tiltSliderEl     = document.getElementById("tilt-angle-slider");
+  const tiltSliderValEl  = document.getElementById("tilt-slider-val");
+  const tiltFineFormEl   = document.getElementById("tilt-fine-form");
+  const tiltFineInputEl  = document.getElementById("tilt-fine-input");
+  const btnTiltAxisRoll  = document.getElementById("btn-tilt-axis-roll");
+  const btnTiltAxisPitch = document.getElementById("btn-tilt-axis-pitch");
+  const btnTiltSign      = document.getElementById("btn-tilt-sign");
+  const btnTiltReset     = document.getElementById("btn-tilt-reset");
+  const tiltPresetBtns   = Array.from(document.querySelectorAll("button[data-tilt-preset]"));
+
+  function getImuChartMaxDeg() {
+    if (
+      Math.abs(targetRollDeg) > 55 ||
+      Math.abs(targetPitchDeg) > 55 ||
+      Math.abs(lastDisplayRoll) > 55 ||
+      Math.abs(lastDisplayPitch) > 55
+    ) {
+      return 180;
+    }
+    for (let i = Math.max(0, rollHistory.length - 30); i < rollHistory.length; i++) {
+      if (Math.abs(rollHistory[i]) > 55 || Math.abs(pitchHistory[i]) > 55) return 180;
+    }
+    return 60;
+  }
+
+  function updateTiltDialVisuals() {
+    const activeTarget = tiltActiveAxis === "roll" ? targetRollDeg : targetPitchDeg;
+    const activeActual = tiltActiveAxis === "roll" ? lastDisplayRoll : lastDisplayPitch;
+    const axisLabel = tiltActiveAxis === "roll" ? "Roll" : "Pitch";
+
+    if (tiltSvgTargetEl) {
+      tiltSvgTargetEl.setAttribute("transform", `rotate(${activeTarget.toFixed(1)})`);
+    }
+    if (tiltSvgActualEl) {
+      tiltSvgActualEl.setAttribute("transform", `rotate(${activeActual.toFixed(1)})`);
+    }
+    if (tiltDialCapEl) {
+      const spStr  = `${activeTarget > 0 ? "+" : ""}${activeTarget.toFixed(1)}°`;
+      const actStr = `${activeActual >= 0 ? "+" : ""}${activeActual.toFixed(1)}°`;
+      tiltDialCapEl.innerHTML = `Trục ${axisLabel} · Đặt: <strong style="color:#fbbf24">${spStr}</strong><br>Thực tế: <strong style="color:#38bdf8">${actStr}</strong>`;
+    }
+  }
+
+  function updateTiltControlUi() {
+    const activeTarget = tiltActiveAxis === "roll" ? targetRollDeg : targetPitchDeg;
+    const axisLabel = tiltActiveAxis === "roll" ? "Roll" : "Pitch";
+    const maxAbs = Math.max(Math.abs(targetRollDeg), Math.abs(targetPitchDeg));
+
+    if (tiltTargetPillEl) {
+      const rStr = `${targetRollDeg > 0 ? "+" : ""}${Math.round(targetRollDeg)}°`;
+      const pStr = `${targetPitchDeg > 0 ? "+" : ""}${Math.round(targetPitchDeg)}°`;
+      tiltTargetPillEl.textContent = `Mục tiêu: R ${rStr} · P ${pStr}`;
+      tiltTargetPillEl.className = "tilt-target-pill";
+      if (maxAbs >= 135) tiltTargetPillEl.classList.add("is-invert");
+      else if (maxAbs >= 45) tiltTargetPillEl.classList.add("is-high");
+    }
+
+    if (btnTiltAxisRoll)  btnTiltAxisRoll.setAttribute("aria-pressed", tiltActiveAxis === "roll" ? "true" : "false");
+    if (btnTiltAxisPitch) btnTiltAxisPitch.setAttribute("aria-pressed", tiltActiveAxis === "pitch" ? "true" : "false");
+
+    if (btnTiltSign) {
+      btnTiltSign.setAttribute("aria-pressed", tiltSign < 0 ? "true" : "false");
+      btnTiltSign.textContent = tiltSign > 0 ? "Chiều: + (Dương)" : "Chiều: - (Âm)";
+    }
+
+    tiltPresetBtns.forEach((btn) => {
+      const base = Number(btn.getAttribute("data-tilt-preset")) || 0;
+      const signedVal = base === 0 ? 0 : base * tiltSign;
+      const numEl = btn.querySelector(".tilt-deg-num");
+      if (numEl) {
+        numEl.textContent = base === 0 ? "0°" : `${signedVal > 0 ? "+" : ""}${signedVal}°`;
+      }
+      const isMatch = Math.abs(activeTarget - signedVal) < 0.5;
+      btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+
+    if (tiltSliderEl) {
+      const rounded = Math.round(activeTarget);
+      tiltSliderEl.value = String(rounded);
+      tiltSliderEl.style.setProperty("--attr-min", tiltSliderEl.min || "-180");
+      tiltSliderEl.style.setProperty("--attr-max", tiltSliderEl.max || "180");
+      tiltSliderEl.style.setProperty("--control-value", String(rounded));
+      tiltSliderEl.setAttribute("aria-valuetext", `${rounded} độ trục ${axisLabel}`);
+    }
+    if (tiltSliderValEl) {
+      tiltSliderValEl.textContent = `${activeTarget > 0 ? "+" : ""}${Math.round(activeTarget)}°`;
+    }
+    if (tiltFineInputEl && document.activeElement !== tiltFineInputEl) {
+      tiltFineInputEl.value = String(Math.round(activeTarget));
+    }
+
+    updateTiltDialVisuals();
+    renderImuChart();
+  }
+
   /* ==================== MPU-6050 DISPLAY ==================== */
   function updateAxisBar(barEl, deg) {
-    const clamped = Math.max(-60, Math.min(60, deg));
-    const pct = (Math.abs(clamped) / 60) * 50;
+    const maxRange = getImuChartMaxDeg();
+    const clamped = Math.max(-maxRange, Math.min(maxRange, deg));
+    const pct = (Math.abs(clamped) / maxRange) * 50;
     barEl.style.width = `${pct.toFixed(1)}%`;
     barEl.style.left = clamped >= 0 ? "50%" : `${(50 - pct).toFixed(1)}%`;
   }
@@ -3267,27 +4150,39 @@
     ctx.fillStyle = "#060b14";
     ctx.fillRect(0, 0, w, h);
 
-    const padLeft = 44;
+    const padLeft = 48;
     const padRight = 8;
     const padTop = 10;
     const padBottom = 10;
     const plotW = Math.max(10, w - padLeft - padRight);
     const plotH = Math.max(10, h - padTop - padBottom);
+    const maxDeg = getImuChartMaxDeg();
+    if (imuChartTitleEl) {
+      imuChartTitleEl.textContent = `Biểu đồ Roll & Pitch (-${maxDeg}° đến +${maxDeg}°)`;
+    }
     const valToY = (deg) => {
-      const clamped = Math.max(-60, Math.min(60, deg));
-      return padTop + ((60 - clamped) / 120) * plotH;
+      const clamped = Math.max(-maxDeg, Math.min(maxDeg, deg));
+      return padTop + ((maxDeg - clamped) / (maxDeg * 2)) * plotH;
     };
 
-    // Grid lines & crisp proportional labels (+45°, 0°, -45°)
+    // Grid lines & crisp proportional labels
     ctx.font = "600 11px Consolas, monospace";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
 
-    const levels = [
-      { deg: 45,  label: "+45°", color: "#1e293b", textColor: "#94a3b8", dashed: false },
-      { deg: 0,   label: "0°",   color: "#334155", textColor: "#cbd5e1", dashed: true  },
-      { deg: -45, label: "-45°", color: "#1e293b", textColor: "#94a3b8", dashed: false }
-    ];
+    const levels = maxDeg > 60
+      ? [
+          { deg: 180,  label: "+180°", color: "#1e293b", textColor: "#94a3b8", dashed: false },
+          { deg: 90,   label: "+90°",  color: "#1e293b", textColor: "#64748b", dashed: false },
+          { deg: 0,    label: "0°",    color: "#334155", textColor: "#cbd5e1", dashed: true  },
+          { deg: -90,  label: "-90°",  color: "#1e293b", textColor: "#64748b", dashed: false },
+          { deg: -180, label: "-180°", color: "#1e293b", textColor: "#94a3b8", dashed: false }
+        ]
+      : [
+          { deg: 45,  label: "+45°", color: "#1e293b", textColor: "#94a3b8", dashed: false },
+          { deg: 0,   label: "0°",   color: "#334155", textColor: "#cbd5e1", dashed: true  },
+          { deg: -45, label: "-45°", color: "#1e293b", textColor: "#94a3b8", dashed: false }
+        ];
 
     for (const lv of levels) {
       const y = Math.round(valToY(lv.deg)) + 0.5;
@@ -3303,6 +4198,21 @@
 
       ctx.fillStyle = lv.textColor;
       ctx.fillText(lv.label, padLeft - 6, y);
+    }
+
+    // Target setpoint guide line (amber dashed) when non-zero
+    const activeTarget = tiltActiveAxis === "roll" ? targetRollDeg : targetPitchDeg;
+    if (Math.abs(activeTarget) > 0.5) {
+      const ty = Math.round(valToY(activeTarget)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, ty);
+      ctx.lineTo(w - padRight, ty);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Plot helper
@@ -3416,6 +4326,8 @@
     lastRawPitch = rawPitch;
     const roll = rawRoll - rollOffset;
     const pitch = rawPitch - pitchOffset;
+    lastDisplayRoll = roll;
+    lastDisplayPitch = pitch;
 
     imuSampleCount++;
     if (roll < rollMin) rollMin = roll;
@@ -3435,12 +4347,16 @@
 
     updateAxisBar(rollBarEl, roll);
     updateAxisBar(pitchBarEl, pitch);
+    updateTiltDialVisuals();
 
     const pitchShiftPx = Math.max(-62, Math.min(62, pitch * 1.6));
     horizonGroup.setAttribute("transform", `rotate(${(-roll).toFixed(1)}) translate(0, ${pitchShiftPx.toFixed(1)})`);
 
     const maxTilt = Math.max(Math.abs(roll), Math.abs(pitch));
-    if (maxTilt > 45) {
+    if (maxTilt >= 135) {
+      imuTiltStatus.textContent = `Lật nghiêng lớn (${maxTilt.toFixed(0)}°)`;
+      imuTiltStatus.style.color = "var(--accent-red)";
+    } else if (maxTilt > 45) {
       imuTiltStatus.textContent = "Cảnh báo: Nghiêng lớn (>45°)";
       imuTiltStatus.style.color = "var(--accent-red)";
     } else if (maxTilt > 15) {
@@ -3557,26 +4473,54 @@
         if (parts.length >= 7) {
           const isArmed = parts[6] === "1";
           setLedUiState(isArmed, "ARM");
-          if (parts.length >= 8 && parts[7] === "1" && isArmed) {
-            setFlightStateUi("landing");
-          } else {
-            setFlightStateUi(isArmed ? "armed" : "disarmed");
-          }
+          setFlightStateUi(isArmed ? "armed" : "disarmed");
         }
       }
     }
 
-    if (/\bLANDING\b|HA\s*CANH/i.test(line)) {
-      setFlightStateUi("landing");
-    } else if (/\bDISARMED\b/i.test(line)) {
-      setFlightStateUi("disarmed");
-    } else if (/\bARMED\b/i.test(line)) {
-      setFlightStateUi("armed");
+    const pwmMatch = line.match(/\$PWM,(\d+),(\d+),(\d+),(\d+)/);
+    if (pwmMatch) {
+      updateLivePwmStrip(pwmMatch[1], pwmMatch[2], pwmMatch[3], pwmMatch[4]);
     }
 
-    if (/\bLED\b.*?\b(ON|BẬT|BAT|1)\b/i.test(line)) {
+    const tiltMatch = line.match(/OK\s+TILT\s*\|\s*SP_R\s*=\s*([+-]?\d+(?:\.\d+)?).*?SP_P\s*=\s*([+-]?\d+(?:\.\d+)?)/i);
+    if (tiltMatch) {
+      const sr = parseFloat(tiltMatch[1]);
+      const sp = parseFloat(tiltMatch[2]);
+      if (!Number.isNaN(sr) && !Number.isNaN(sp)) {
+        targetRollDeg  = Math.max(-180, Math.min(180, sr));
+        targetPitchDeg = Math.max(-180, Math.min(180, sp));
+        updateTiltControlUi();
+      }
+      setStm32Banner(`STM32: ${line}`, "ok");
+    }
+
+    if (/RST:BOR_SUT_AP/i.test(line)) {
+      setStm32Banner("CẢNH BÁO: STM32 vừa bị RESET NGUỒN do sụt áp (BOR)! Kiểm tra nguồn 5V BEC / Pin.", "warn");
+    } else if (/\bDISARMED\b/i.test(line)) {
+      resetAllMotorSlidersToZero();
+      targetRollDeg = 0;
+      targetPitchDeg = 0;
+      updateTiltControlUi();
+      updateLivePwmStrip(1000, 1000, 1000, 1000);
+      setFlightStateUi("disarmed");
+      setStm32Banner(`STM32: ${line}`, /MAT SONG|LOI|NGHIENG|SUT_AP/i.test(line) ? "warn" : "neutral");
+    } else if (/\bARMED\b/i.test(line)) {
+      setFlightStateUi("armed");
+      setStm32Banner(`STM32: ${line}`, "ok");
+    } else if (/ZERO OK|PIDCFG|HIEU CHUAN|CANH BAO|FAILSAFE/i.test(line)) {
+      setStm32Banner(`STM32: ${line}`, /CANH BAO|LOI/i.test(line) ? "warn" : "ok");
+    }
+
+    if (/\bPID\s*:\s*ON\b/i.test(line)) {
+      setPidUiState(true);
+    } else if (/\bPID\s*:\s*OFF\b/i.test(line)) {
+      setPidUiState(false);
+    }
+
+    if (/\bLED\s*(?:PC13)?\s*[:=]\s*(ON|BẬT|BAT|1)\b/i.test(line)) {
       setLedUiState(true, "'1'");
-    } else if (/\bLED\b.*?\b(OFF|TẮT|TAT|0)\b/i.test(line)) {
+    } else if (/\bLED\s*(?:PC13)?\s*[:=]\s*(OFF|TẮT|TAT|0)\b/i.test(line)) {
       setLedUiState(false, "'0'");
     }
 
@@ -3616,51 +4560,157 @@
     feedBleChunk(chunk);
   }
 
-  /* ==================== WEB BLUETOOTH API (0xFFE0 / 0xFFE1) ==================== */
+  /* ==================== WEB BLUETOOTH API (SMART MULTI-GATT TX/RX) ==================== */
+  function shortUuid(uuid) {
+    const s = String(uuid || "").toLowerCase();
+    const m = s.match(/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/);
+    return m ? `0x${m[1].toUpperCase()}` : s.slice(0, 8);
+  }
+
+  function describeProps(p) {
+    if (!p) return "none";
+    const list = [];
+    if (p.read) list.push("read");
+    if (p.writeWithoutResponse) list.push("writeWithoutResponse");
+    if (p.write) list.push("write");
+    if (p.notify) list.push("notify");
+    if (p.indicate) list.push("indicate");
+    return list.join(", ") || "none";
+  }
+
+  function refreshGattBadge() {
+    const rxTag = notifyCharacteristic ? shortUuid(notifyCharacteristic.uuid) : "NONE";
+    const txTag = writeCharacteristic  ? shortUuid(writeCharacteristic.uuid)  : "NONE";
+    bleCharBadge.textContent = `RX:${rxTag} · TX:${txTag}`;
+  }
+
+  function populateTxSelector() {
+    if (!txCharSelect) return;
+    txCharSelect.innerHTML = "";
+    if (!writableChars.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "TX: Chờ kết nối BLE";
+      txCharSelect.appendChild(opt);
+      txCharSelect.disabled = true;
+      return;
+    }
+
+    writableChars.forEach((item, idx) => {
+      const c = item.char;
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      const flags = [
+        c.properties.writeWithoutResponse ? "WNR" : "",
+        c.properties.write ? "WR" : "",
+        c.properties.notify ? "NTF" : ""
+      ].filter(Boolean).join("/");
+      opt.textContent = `TX ${shortUuid(item.svcUuid)}/${shortUuid(c.uuid)} [${flags}]`;
+      if (writeCharacteristic && c.uuid === writeCharacteristic.uuid) {
+        opt.selected = true;
+      }
+      txCharSelect.appendChild(opt);
+    });
+    txCharSelect.disabled = false;
+  }
+
   async function discoverBleCharacteristics(server) {
     notifyCharacteristic = null;
     writeCharacteristic  = null;
+    writableChars        = [];
+
+    const ffe0Chars  = [];
+    const otherChars = [];
+    const visitedSvc = new Set();
 
     try {
       const svcFfe0 = await server.getPrimaryService(BLE_SERVICE_FFE0);
-      try {
-        const charFfe1 = await svcFfe0.getCharacteristic(BLE_CHAR_FFE1);
-        notifyCharacteristic = charFfe1;
-        writeCharacteristic  = charFfe1;
-        bleCharBadge.textContent = "GATT: 0xFFE0 / 0xFFE1";
-        return;
-      } catch (_) {
-        const chars = await svcFfe0.getCharacteristics();
-        for (const c of chars) {
-          if (!notifyCharacteristic && (c.properties.notify || c.properties.indicate)) notifyCharacteristic = c;
-          if (!writeCharacteristic && (c.properties.writeWithoutResponse || c.properties.write)) writeCharacteristic = c;
-        }
-        if (notifyCharacteristic || writeCharacteristic) {
-          bleCharBadge.textContent = "GATT: 0xFFE0 Auto";
-          return;
-        }
+      visitedSvc.add(svcFfe0.uuid);
+      const chars = await svcFfe0.getCharacteristics();
+      appendLog("SYS", `Service 0xFFE0 có ${chars.length} characteristic — đang duyệt quyền TX/RX:`);
+      for (const c of chars) {
+        ffe0Chars.push({ svcUuid: svcFfe0.uuid, char: c });
+        appendLog("SYS", `  • 0xFFE0 / ${shortUuid(c.uuid)} -> [${describeProps(c.properties)}]`);
+      }
+    } catch (err) {
+      appendLog("SYS", `Không thấy 0xFFE0 (${err.message || err}), đang quét 0xFFE5 / 0xFFF0 / NUS...`);
+    }
+
+    try {
+      const services = await server.getPrimaryServices();
+      for (const svc of services) {
+        if (visitedSvc.has(svc.uuid)) continue;
+        visitedSvc.add(svc.uuid);
+        try {
+          const chars = await svc.getCharacteristics();
+          for (const c of chars) {
+            otherChars.push({ svcUuid: svc.uuid, char: c });
+            appendLog("SYS", `  • ${shortUuid(svc.uuid)} / ${shortUuid(c.uuid)} -> [${describeProps(c.properties)}]`);
+          }
+        } catch (_) {}
       }
     } catch (_) {}
 
-    const services = await server.getPrimaryServices();
-    for (const svc of services) {
-      const chars = await svc.getCharacteristics();
-      for (const c of chars) {
-        if (!notifyCharacteristic && (c.properties.notify || c.properties.indicate)) {
-          notifyCharacteristic = c;
-        }
-        if (!writeCharacteristic && (c.properties.writeWithoutResponse || c.properties.write)) {
-          writeCharacteristic = c;
-        }
+    const allItems = [...ffe0Chars, ...otherChars];
+    for (const item of allItems) {
+      const c = item.char;
+      const p = c.properties;
+      const uid = shortUuid(c.uuid);
+      if ((p.notify || p.indicate) && (!notifyCharacteristic || (shortUuid(item.svcUuid) === "0xFFE0" && uid === "0xFFE1"))) {
+        notifyCharacteristic = c;
+      }
+      if (p.writeWithoutResponse || p.write) {
+        writableChars.push(item);
       }
     }
 
-    if (notifyCharacteristic || writeCharacteristic) {
-      const uid = (writeCharacteristic || notifyCharacteristic).uuid.slice(0, 8);
-      bleCharBadge.textContent = `GATT: ${uid}`;
-    } else {
+    // Ưu tiên kênh thực sự có quyền ghi (không ép 0xFFE1 nếu 0xFFE1 chỉ có Notify)
+    const ffe0Writable = writableChars.filter((x) => shortUuid(x.svcUuid) === "0xFFE0");
+    const pool = ffe0Writable.length ? ffe0Writable : writableChars;
+
+    if (pool.length) {
+      const dedicatedWnr = pool.find((x) => x.char.properties.writeWithoutResponse && !x.char.properties.notify);
+      const anyWnr       = pool.find((x) => x.char.properties.writeWithoutResponse);
+      const dedicatedWr  = pool.find((x) => x.char.properties.write && !x.char.properties.notify);
+      writeCharacteristic = (dedicatedWnr || anyWnr || dedicatedWr || pool[0]).char;
+    }
+
+    populateTxSelector();
+    refreshGattBadge();
+
+    if (!notifyCharacteristic && !writeCharacteristic) {
       throw new Error("Không tìm thấy Characteristic hỗ trợ Notify/Write trên thiết bị BLE.");
     }
+    if (!writeCharacteristic) {
+      appendLog("ERR", "Cảnh báo: Không thấy Characteristic có quyền ghi (Write/WNR) — chỉ nhận RX.");
+    }
+  }
+
+  async function writeChunkSmart(char, slice) {
+    const p = char.properties || {};
+    if (p.writeWithoutResponse && typeof char.writeValueWithoutResponse === "function") {
+      try {
+        await char.writeValueWithoutResponse(slice);
+        return "WNR";
+      } catch (_) {}
+    }
+    if (typeof char.writeValue === "function") {
+      try {
+        await char.writeValue(slice);
+        return "WR";
+      } catch (err) {
+        if (typeof char.writeValueWithResponse === "function") {
+          await char.writeValueWithResponse(slice);
+          return "WWR";
+        }
+        throw err;
+      }
+    }
+    if (typeof char.writeValueWithResponse === "function") {
+      await char.writeValueWithResponse(slice);
+      return "WWR";
+    }
+    throw new Error("Characteristic không có phương thức ghi BLE khả dụng.");
   }
 
   async function connectBluetoothBle() {
@@ -3685,9 +4735,11 @@
         optionalServices: [
           BLE_SERVICE_FFE0,
           "0000ffe0-0000-1000-8000-00805f9b34fb",
-          BLE_SERVICE_NUS,
-          0xFFF0,
-          "0000fff0-0000-1000-8000-00805f9b34fb"
+          BLE_SERVICE_FFE5,
+          "0000ffe5-0000-1000-8000-00805f9b34fb",
+          BLE_SERVICE_FFF0,
+          "0000fff0-0000-1000-8000-00805f9b34fb",
+          BLE_SERVICE_NUS
         ]
       });
 
@@ -3700,15 +4752,26 @@
       await discoverBleCharacteristics(bleServer);
 
       if (notifyCharacteristic) {
-        await notifyCharacteristic.startNotifications();
-        notifyCharacteristic.addEventListener("characteristicvaluechanged", handleBleNotification);
+        try {
+          await notifyCharacteristic.startNotifications();
+          notifyCharacteristic.addEventListener("characteristicvaluechanged", handleBleNotification);
+          await new Promise((r) => setTimeout(r, 120));
+        } catch (err) {
+          appendLog("ERR", `Bật Notify thất bại (${err.message || err}).`);
+        }
       }
 
       setConnectionStatus("connected", `Đã kết nối: ${devName}`);
-      appendLog("SYS", `Đã kết nối BLE tới "${devName}" (${bleCharBadge.textContent}). Bắt đầu gửi nhịp tim PING mỗi 500ms.`);
+      appendLog("SYS", `Đã kết nối BLE tới "${devName}" (${bleCharBadge.textContent}). Đồng bộ FS/PID & nhịp tim PING.`);
+      sendBlePayload(pingEnabled ? "FS,1\r\n" : "FS,0\r\n");
+      sendBlePayload(pidEnabled ? "PID,1\r\n" : "PID,0\r\n");
+      sendBlePayload(`PIDSPD,${currentPidSpeed}\r\n`);
       startPingHeartbeat(false);
     } catch (err) {
       stopPingHeartbeat();
+      writableChars = [];
+      populateTxSelector();
+      bleCharBadge.textContent = "GATT: Chờ BLE";
       setConnectionStatus("disconnected", "Chưa kết nối");
       appendLog("ERR", `Kết nối BLE thất bại hoặc đã hủy: ${err.message || err}`);
     }
@@ -3719,6 +4782,9 @@
     stopPingHeartbeat();
     notifyCharacteristic = null;
     writeCharacteristic  = null;
+    writableChars        = [];
+    populateTxSelector();
+    bleCharBadge.textContent = "GATT: Đã ngắt";
     resetAllMotorSlidersToZero();
     setFlightStateUi("disarmed");
     setConnectionStatus("disconnected", "Đã ngắt kết nối");
@@ -3726,8 +4792,9 @@
   }
 
   async function sendBlePayload(textToSend, options = { silentLog: false }) {
-    if (textToSend === "1") setLedUiState(true, "'1'");
-    if (textToSend === "0") setLedUiState(false, "'0'");
+    const cleanCheck = String(textToSend).trim();
+    if (cleanCheck === "1") setLedUiState(true, "'1'");
+    if (cleanCheck === "0") setLedUiState(false, "'0'");
 
     const displayMsg = textToSend.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
 
@@ -3749,34 +4816,36 @@
 
     bleWriteQueue = bleWriteQueue.then(async () => {
       if (!writeCharacteristic || !bleDevice || !bleDevice.gatt.connected) return;
+      const targetChar = writeCharacteristic;
+      bleWriteInFlight = true;
       try {
         const bytes = textEncoder.encode(textToSend);
         const chunkSize = 20;
+        let usedMode = "";
         for (let offset = 0; offset < bytes.length; offset += chunkSize) {
           const slice = bytes.slice(offset, offset + chunkSize);
-          if (typeof writeCharacteristic.writeValueWithoutResponse === "function" &&
-              writeCharacteristic.properties.writeWithoutResponse) {
-            try {
-              await writeCharacteristic.writeValueWithoutResponse(slice);
-            } catch (_) {
-              await writeCharacteristic.writeValue(slice);
-            }
-          } else if (typeof writeCharacteristic.writeValue === "function") {
-            await writeCharacteristic.writeValue(slice);
-          } else {
-            await writeCharacteristic.writeValueWithoutResponse(slice);
+          usedMode = await writeChunkSmart(targetChar, slice);
+          if (offset + chunkSize < bytes.length) {
+            await new Promise((r) => setTimeout(r, 8));
           }
         }
 
+        lastTxSentAt = Date.now();
         if (!options.silentLog) {
           txPacketCount++;
           txCounterText.textContent = `Đã gửi: ${txPacketCount} gói`;
-          appendLog("TX", displayMsg);
+          appendLog("TX", `${displayMsg} [${shortUuid(targetChar.uuid)}·${usedMode}]`);
         }
       } catch (err) {
         if (!options.silentLog) {
-          appendLog("ERR", `Lỗi gửi BLE: ${err.message || err}`);
+          appendLog("ERR", `Lỗi gửi BLE (${shortUuid(targetChar.uuid)}): ${err.message || err}`);
         }
+      } finally {
+        bleWriteInFlight = false;
+      }
+    }).catch((err) => {
+      if (!options.silentLog) {
+        appendLog("ERR", `Lỗi hàng đợi BLE: ${err && err.message ? err.message : err}`);
       }
     });
     return bleWriteQueue;
@@ -3849,36 +4918,44 @@
     4: createBleThrottle(80)
   };
 
+  const MAX_LEVEL = 1000;
+
+  function masterLevelToPwmUs(level) {
+    const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(level) || 0)));
+    return 1000 + clamped; // 1000 cấp chính xác: 1 cấp = 1 µs (1000..2000 µs)
+  }
+
   function levelToPwmUs(level) {
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
-    return 1000 + clamped * 10;
+    const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(level) || 0)));
+    return 1000 + clamped;
   }
 
   function throttleColorForLevel(cap) {
-    if (cap >= 75) return "#ef4444";
-    if (cap >= 45) return "#f59e0b";
+    if (cap >= 700) return "#ef4444";
+    if (cap >= 400) return "#f59e0b";
     return "#22c55e";
   }
 
   function updateMasterThrottleUi(level) {
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
-    const us = levelToPwmUs(clamped);
+    const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(level) || 0)));
+    const pct = clamped / 10; // 0..100% cho thanh hiển thị
+    const us = masterLevelToPwmUs(clamped);
     currentMasterCap = clamped;
 
     verticalLeverTrack.setAttribute("aria-valuenow", String(clamped));
-    verticalLeverTrack.setAttribute("aria-valuetext", `Cấp ${clamped} trên 100 (${us} microgiây)`);
+    verticalLeverTrack.setAttribute("aria-valuetext", `Cấp ${clamped} trên 1000 (${us} microgiây)`);
     throttleNumInput.value = String(clamped);
     masterLevelText.textContent = String(clamped);
     masterLevelText.style.color = throttleColorForLevel(clamped);
     masterPwmText.textContent = `${us} µs`;
 
     // Cập nhật thanh tiến trình ngang mảnh trong Hộp 1
-    if (throttleBarFill) throttleBarFill.style.width = `${clamped}%`;
+    if (throttleBarFill) throttleBarFill.style.width = `${pct.toFixed(1)}%`;
     if (throttleBarProgressbar) throttleBarProgressbar.setAttribute("aria-valuenow", String(clamped));
 
     // Cập nhật thanh gradient dọc (từ dưới lên) & vị trí tay cầm cần gạt
-    leverGradientFill.style.clipPath = `inset(${100 - clamped}% 0 0 0)`;
-    leverKnob.style.bottom = `calc(${clamped}% - 16px)`;
+    leverGradientFill.style.clipPath = `inset(${(100 - pct).toFixed(1)}% 0 0 0)`;
+    leverKnob.style.bottom = `calc(${pct.toFixed(1)}% - 16px)`;
     const glowCol = throttleColorForLevel(clamped);
     leverKnobGlow.style.background = glowCol;
     leverKnobGlow.style.color = glowCol;
@@ -3888,7 +4965,7 @@
 
   function setMasterThrottle(level, { immediate = false } = {}) {
     const cap = updateMasterThrottleUi(level);
-    const cmd = `GA,${cap}\n`;
+    const cmd = `GA,${cap}\r\n`;
     if (immediate) {
       masterThrottleSender.flushNow(cmd);
     } else {
@@ -3897,7 +4974,7 @@
   }
 
   function updateIndividualMotorUi(motorId, level) {
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(level) || 0)));
+    const clamped = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(level) || 0)));
     const us = levelToPwmUs(clamped);
     const slider = document.getElementById(`motor-slider-${motorId}`);
     const valEl  = document.getElementById(`motor-val-${motorId}`);
@@ -3919,10 +4996,13 @@
 
   function triggerEmergencyDisarm(reasonLabel = "") {
     resetAllMotorSlidersToZero();
+    targetRollDeg = 0;
+    targetPitchDeg = 0;
+    updateTiltControlUi();
     setFlightStateUi("disarmed");
-    sendBlePayload("DISARM\n");
+    sendBlePayload("DISARM\r\n");
     if (reasonLabel) {
-      appendLog("SYS", `ĐÃ KÍCH HOẠT DỪNG KHẨN CẤP (${reasonLabel}): Gửi DISARM\\n & reset toàn bộ thanh trượt về 0.`);
+      appendLog("SYS", `ĐÃ KÍCH HOẠT DỪNG KHẨN CẤP (${reasonLabel}): Gửi DISARM\\n & reset ga + góc mục tiêu về 0.`);
     }
   }
 
@@ -3932,7 +5012,7 @@
     const pad = 6;
     const usableH = Math.max(1, rect.height - pad * 2);
     const ratioFromBottom = (rect.bottom - pad - clientY) / usableH;
-    return Math.max(0, Math.min(100, Math.round(ratioFromBottom * 100)));
+    return Math.max(0, Math.min(MAX_LEVEL, Math.round(ratioFromBottom * MAX_LEVEL)));
   }
 
   verticalLeverTrack.addEventListener("pointerdown", (e) => {
@@ -4023,13 +5103,13 @@
     let next = null;
     if (e.key === "ArrowUp" || e.key === "ArrowRight") next = currentMasterCap + 1;
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft") next = currentMasterCap - 1;
-    else if (e.key === "PageUp") next = currentMasterCap + 5;
-    else if (e.key === "PageDown") next = currentMasterCap - 5;
+    else if (e.key === "PageUp") next = currentMasterCap + 25;
+    else if (e.key === "PageDown") next = currentMasterCap - 25;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = 100;
+    else if (e.key === "End") next = MAX_LEVEL;
     if (next !== null) {
       e.preventDefault();
-      setMasterThrottle(Math.max(0, Math.min(100, next)), { immediate: false });
+      setMasterThrottle(Math.max(0, Math.min(MAX_LEVEL, next)), { immediate: false });
     }
   });
 
@@ -4046,8 +5126,13 @@
     demoIntervalId = setInterval(() => {
       demoStep++;
       const t = demoStep * 0.12;
-      const simRoll  = (Math.sin(t) * 24.0).toFixed(1);
-      const simPitch = (Math.cos(t * 0.8) * 16.5).toFixed(1);
+      const hasTiltCmd = Math.abs(targetRollDeg) > 0.5 || Math.abs(targetPitchDeg) > 0.5;
+      const goalR = hasTiltCmd ? targetRollDeg  : Math.sin(t) * 14.0;
+      const goalP = hasTiltCmd ? targetPitchDeg : Math.cos(t * 0.8) * 10.5;
+      demoSimRoll  += (goalR - demoSimRoll)  * 0.28 + Math.sin(t * 3.1) * 0.35;
+      demoSimPitch += (goalP - demoSimPitch) * 0.28 + Math.cos(t * 2.7) * 0.35;
+      const simRoll  = demoSimRoll.toFixed(1);
+      const simPitch = demoSimPitch.toFixed(1);
 
       let simDist = Math.round(680 + Math.sin(t * 0.9) * 520);
       const cycle = demoStep % 36;
@@ -4095,16 +5180,47 @@
     });
   });
 
-  // 2. Safety & Flight Buttons (ARM / LAND / DISARM + Spacebar Shortcut)
+  // 2. Safety & Flight Buttons (ARM / LAND / DISARM + PID / PING Toggles + Spacebar Shortcut)
   btnMotorArm.addEventListener("click", () => {
-    setFlightStateUi("armed");
-    sendBlePayload("ARM\n");
+    if (demoIntervalId) setFlightStateUi("armed");
+    sendBlePayload("ARM\r\n");
   });
 
-  btnMotorLand.addEventListener("click", () => {
-    setFlightStateUi("landing");
-    sendBlePayload("LAND\n");
-  });
+  if (txCharSelect) {
+    txCharSelect.addEventListener("change", () => {
+      const idx = Number(txCharSelect.value);
+      if (!Number.isNaN(idx) && writableChars[idx]) {
+        writeCharacteristic = writableChars[idx].char;
+        refreshGattBadge();
+        appendLog("SYS", `Đã chuyển kênh ghi TX sang ${shortUuid(writeCharacteristic.uuid)} [${describeProps(writeCharacteristic.properties)}].`);
+      }
+    });
+  }
+
+  if (btnPidToggle) {
+    btnPidToggle.addEventListener("click", () => {
+      const next = !pidEnabled;
+      setPidUiState(next);
+      sendBlePayload(next ? "PID,1\r\n" : "PID,0\r\n");
+      appendLog("SYS", `PID tự cân bằng: ${next ? "BẬT (PID,1)" : "TẮT - Ga thẳng (PID,0)"}.`);
+    });
+  }
+
+  if (btnPingToggle) {
+    btnPingToggle.addEventListener("click", () => {
+      pingEnabled = !pingEnabled;
+      btnPingToggle.setAttribute("aria-pressed", pingEnabled ? "true" : "false");
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && writeCharacteristic) {
+        sendBlePayload(pingEnabled ? "FS,1\r\n" : "FS,0\r\n");
+        if (pingEnabled) startPingHeartbeat(false);
+        else stopPingHeartbeat();
+      } else {
+        pingText.textContent = pingEnabled ? "PING: Chờ BLE" : "PING: TẮT";
+      }
+      setStm32Banner(`Failsafe 5s & PING 1s: ${pingEnabled ? "ĐÃ BẬT (FS,1)" : "ĐÃ TẮT (FS,0)"}`, "neutral");
+      appendLog("SYS", `Failsafe 5s & nhịp tim PING 1s: ${pingEnabled ? "BẬT (FS,1)" : "TẮT (FS,0)"}.`);
+    });
+  }
 
   btnMotorDisarm.addEventListener("click", () => {
     triggerEmergencyDisarm("Nút DISARM");
@@ -4146,14 +5262,14 @@
   throttleNumForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = parseInt(throttleNumInput.value, 10);
-    const cap = Number.isNaN(raw) ? 0 : Math.max(0, Math.min(100, raw));
+    const cap = Number.isNaN(raw) ? 0 : Math.max(0, Math.min(MAX_LEVEL, raw));
     setMasterThrottle(cap, { immediate: true });
   });
 
   stepDeltaBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const delta = Number(btn.getAttribute("data-throttle-delta")) || 0;
-      const nextCap = Math.max(0, Math.min(100, currentMasterCap + delta));
+      const nextCap = Math.max(0, Math.min(MAX_LEVEL, currentMasterCap + delta));
       setMasterThrottle(nextCap, { immediate: false });
     });
   });
@@ -4170,12 +5286,12 @@
     slider.addEventListener("input", () => {
       const id = Number(slider.getAttribute("data-motor-id"));
       const cap = updateIndividualMotorUi(id, slider.value);
-      if (indMotorSenders[id]) indMotorSenders[id].send(`M${id},${cap}\n`);
+      if (indMotorSenders[id]) indMotorSenders[id].send(`M${id},${cap}\r\n`);
     });
     slider.addEventListener("change", () => {
       const id = Number(slider.getAttribute("data-motor-id"));
       const cap = updateIndividualMotorUi(id, slider.value);
-      if (indMotorSenders[id]) indMotorSenders[id].flushNow(`M${id},${cap}\n`);
+      if (indMotorSenders[id]) indMotorSenders[id].flushNow(`M${id},${cap}\r\n`);
     });
   });
 
@@ -4212,19 +5328,17 @@
     }
   });
 
-  btnSend1.addEventListener("click", () => sendBlePayload("1"));
-  btnSend0.addEventListener("click", () => sendBlePayload("0"));
+  btnSend1.addEventListener("click", () => sendBlePayload("1\r\n"));
+  btnSend0.addEventListener("click", () => sendBlePayload("0\r\n"));
 
   customCmdForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = customCmdInput.value;
     if (!raw) return;
-    const payload = chkAppendNewline.checked ? `${raw}\n` : raw;
+    const payload = chkAppendNewline.checked ? `${raw}\r\n` : raw;
     if (raw.trim().toUpperCase() === "DISARM") {
       resetAllMotorSlidersToZero();
       setFlightStateUi("disarmed");
-    } else if (raw.trim().toUpperCase() === "LAND") {
-      setFlightStateUi("landing");
     } else if (raw.trim().toUpperCase() === "ARM") {
       setFlightStateUi("armed");
     }
@@ -4234,21 +5348,30 @@
 
   document.querySelectorAll("[data-quick-cmd]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const cmd = btn.getAttribute("data-quick-cmd").replace(/\\n/g, "\n");
+      const cmd = btn.getAttribute("data-quick-cmd").replace(/\\r/g, "\r").replace(/\\n/g, "\n");
       sendBlePayload(cmd);
     });
   });
 
   btnZeroImu.addEventListener("click", () => {
-    rollOffset = lastRawRoll;
-    pitchOffset = lastRawPitch;
     rollMin = 0;
     rollMax = 0;
     pitchMin = 0;
     pitchMax = 0;
-    imuOffsetVal.textContent = `${rollOffset.toFixed(1)}° / ${pitchOffset.toFixed(1)}°`;
-    updateImuDisplay(lastRawRoll, lastRawPitch);
-    appendLog("SYS", `Đã đặt gốc 0° cho MPU-6050 (Offset Roll=${rollOffset.toFixed(1)}°, Pitch=${pitchOffset.toFixed(1)}°).`);
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && writeCharacteristic) {
+      // Gửi lệnh ZERO trực tiếp xuống STM32 để bộ PID trên bo dùng đúng gốc 0.0° / 0.0°!
+      rollOffset = 0;
+      pitchOffset = 0;
+      imuOffsetVal.textContent = "STM32 TRIM";
+      sendBlePayload("ZERO\r\n");
+      appendLog("SYS", "Đã gửi lệnh ZERO xuống STM32 để lưu gốc phẳng 0° cho bộ PID!");
+    } else {
+      rollOffset = lastRawRoll;
+      pitchOffset = lastRawPitch;
+      imuOffsetVal.textContent = `${rollOffset.toFixed(1)}° / ${pitchOffset.toFixed(1)}°`;
+      updateImuDisplay(lastRawRoll, lastRawPitch);
+      appendLog("SYS", `Đã đặt gốc 0° trên giao diện (Offset Roll=${rollOffset.toFixed(1)}°, Pitch=${pitchOffset.toFixed(1)}°).`);
+    }
   });
 
   btnResetTofStats.addEventListener("click", () => {
@@ -4288,6 +5411,257 @@
     URL.revokeObjectURL(url);
   });
 
+
+
+  // 1000-level PID Speed / Authority Slider (PIDSPD,<0-1000>)
+  const pidSpeedSlider = document.getElementById("pid-speed-slider");
+  const pidSpeedValEl  = document.getElementById("pid-speed-val");
+  const pidSpeedSender = createBleThrottle(100);
+  let currentPidSpeed  = 300;
+
+  function pidSpeedLabel(v) {
+    if (v === 0) return "TẮT";
+    if (v <= 200) return "Rất êm";
+    if (v <= 400) return "Êm / Từ từ";
+    if (v <= 650) return "Vừa";
+    return "Nhanh";
+  }
+
+  function updatePidSpeedUi(val) {
+    const v = Math.max(0, Math.min(MAX_LEVEL, Math.round(Number(val) || 0)));
+    currentPidSpeed = v;
+    if (pidSpeedSlider) pidSpeedSlider.value = String(v);
+    if (pidSpeedValEl)  pidSpeedValEl.textContent = `${v} / 1000 (${pidSpeedLabel(v)})`;
+    return v;
+  }
+
+  function setPidSpeed(val, { immediate = false } = {}) {
+    const v = updatePidSpeedUi(val);
+    const cmd = `PIDSPD,${v}\r\n`;
+    if (immediate) pidSpeedSender.flushNow(cmd);
+    else pidSpeedSender.send(cmd);
+  }
+
+  if (pidSpeedSlider) {
+    pidSpeedSlider.addEventListener("input", () => setPidSpeed(pidSpeedSlider.value, { immediate: false }));
+    pidSpeedSlider.addEventListener("change", () => setPidSpeed(pidSpeedSlider.value, { immediate: true }));
+  }
+
+  document.querySelectorAll("button[data-pidspd-delta]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = Number(btn.getAttribute("data-pidspd-delta")) || 0;
+      setPidSpeed(currentPidSpeed + d, { immediate: true });
+    });
+  });
+
+  document.querySelectorAll("button[data-pidspd-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = Number(btn.getAttribute("data-pidspd-preset")) || 300;
+      setPidSpeed(p, { immediate: true });
+    });
+  });
+
+  // Live PID Tuning & IMU Axis Orientation Controls
+  const pidTuneForm  = document.getElementById("pid-tune-form");
+  const pidKpInput   = document.getElementById("pid-kp-input");
+  const pidKiInput   = document.getElementById("pid-ki-input");
+  const pidKdInput   = document.getElementById("pid-kd-input");
+  const pidAngInput  = document.getElementById("pid-ang-input");
+  const btnAxisRoll  = document.getElementById("btn-axis-roll");
+  const btnAxisPitch = document.getElementById("btn-axis-pitch");
+  const btnAxisSwap  = document.getElementById("btn-axis-swap");
+  const btnPidGet    = document.getElementById("btn-pid-get");
+
+  let axisSignRoll  = 1;
+  let axisSignPitch = 1;
+  let axisSwapRp    = 0;
+
+  function sendPidConfig() {
+    const parseClamped = (el, defVal, minV, maxV) => {
+      const n = Number.parseFloat(String(el.value).replace(",", "."));
+      const v = Number.isFinite(n) ? Math.max(minV, Math.min(maxV, n)) : defVal;
+      return v;
+    };
+    const kp  = parseClamped(pidKpInput,  0.45,   0.05, 1.50);
+    const ki  = parseClamped(pidKiInput,  0.15,   0.00, 0.80);
+    const kd  = parseClamped(pidKdInput,  0.0040, 0.00, 0.0300);
+    const ang = parseClamped(pidAngInput, 2.0,    0.5,  6.0);
+
+    pidKpInput.value  = kp.toFixed(2);
+    pidKiInput.value  = ki.toFixed(2);
+    pidKdInput.value  = kd.toFixed(4);
+    pidAngInput.value = ang.toFixed(1);
+
+    const kp100   = Math.round(kp  * 100);
+    const ki100   = Math.round(ki  * 100);
+    const kd10000 = Math.round(kd  * 10000);
+    const ang10   = Math.round(ang * 10);
+    sendBlePayload(`PIDSET,${kp100},${ki100},${kd10000},${ang10}\r\n`);
+  }
+
+  function sendAxisConfig() {
+    btnAxisRoll.textContent  = `Roll: ${axisSignRoll > 0 ? "+1" : "-1"}`;
+    btnAxisRoll.setAttribute("aria-pressed", axisSignRoll < 0 ? "true" : "false");
+    btnAxisPitch.textContent = `Pitch: ${axisSignPitch > 0 ? "+1" : "-1"}`;
+    btnAxisPitch.setAttribute("aria-pressed", axisSignPitch < 0 ? "true" : "false");
+    btnAxisSwap.textContent  = `Đổi R↔P: ${axisSwapRp ? "BẬT" : "TẮT"}`;
+    btnAxisSwap.setAttribute("aria-pressed", axisSwapRp ? "true" : "false");
+    sendBlePayload(`AXIS,${axisSignRoll},${axisSignPitch},${axisSwapRp}\r\n`);
+  }
+
+  if (pidTuneForm) {
+    pidTuneForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendPidConfig();
+    });
+  }
+
+  document.querySelectorAll("button[data-pid-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const parts = (btn.getAttribute("data-pid-preset") || "").split(",");
+      if (parts.length === 4) {
+        pidKpInput.value  = parts[0];
+        pidKiInput.value  = parts[1];
+        pidKdInput.value  = parts[2];
+        pidAngInput.value = parts[3];
+        sendPidConfig();
+      }
+    });
+  });
+
+  if (btnAxisRoll) {
+    btnAxisRoll.addEventListener("click", () => {
+      axisSignRoll = -axisSignRoll;
+      sendAxisConfig();
+    });
+  }
+  if (btnAxisPitch) {
+    btnAxisPitch.addEventListener("click", () => {
+      axisSignPitch = -axisSignPitch;
+      sendAxisConfig();
+    });
+  }
+  if (btnAxisSwap) {
+    btnAxisSwap.addEventListener("click", () => {
+      axisSwapRp = axisSwapRp ? 0 : 1;
+      sendAxisConfig();
+    });
+  }
+  if (btnPidGet) {
+    btnPidGet.addEventListener("click", () => sendBlePayload("PIDGET\r\n"));
+  }
+
+  // Interactive Tilt Angle Control Panel (0° · 45° · 90° · 135° · 180° · ±180° fine slider)
+  const tiltBleSender = createBleThrottle(80);
+
+  function setTiltTargetAngle(degVal, { immediate = true, bothZero = false } = {}) {
+    const clamped = Math.max(-180, Math.min(180, Math.round(Number(degVal) || 0)));
+    if (bothZero) {
+      targetRollDeg = 0;
+      targetPitchDeg = 0;
+    } else if (tiltActiveAxis === "roll") {
+      targetRollDeg = clamped;
+      targetPitchDeg = 0;
+    } else {
+      targetPitchDeg = clamped;
+      targetRollDeg = 0;
+    }
+    updateTiltControlUi();
+
+    const cmd = `TILT,${targetRollDeg},${targetPitchDeg}\r\n`;
+    if (immediate) tiltBleSender.flushNow(cmd);
+    else tiltBleSender.send(cmd);
+
+    if (demoIntervalId && immediate) {
+      appendLog("SYS", `Giả lập: Đang xoay drone về mục tiêu Roll=${targetRollDeg}° · Pitch=${targetPitchDeg}°`);
+    }
+  }
+
+  if (btnTiltAxisRoll) {
+    btnTiltAxisRoll.addEventListener("click", () => {
+      tiltActiveAxis = "roll";
+      updateTiltControlUi();
+    });
+  }
+  if (btnTiltAxisPitch) {
+    btnTiltAxisPitch.addEventListener("click", () => {
+      tiltActiveAxis = "pitch";
+      updateTiltControlUi();
+    });
+  }
+  if (btnTiltSign) {
+    btnTiltSign.addEventListener("click", () => {
+      tiltSign = -tiltSign;
+      const cur = tiltActiveAxis === "roll" ? targetRollDeg : targetPitchDeg;
+      if (Math.abs(cur) > 0 && Math.abs(cur) < 180) {
+        setTiltTargetAngle(-cur, { immediate: true });
+      } else {
+        updateTiltControlUi();
+      }
+    });
+  }
+
+  tiltPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const base = Number(btn.getAttribute("data-tilt-preset")) || 0;
+      if (base === 0) {
+        setTiltTargetAngle(0, { immediate: true, bothZero: true });
+      } else {
+        setTiltTargetAngle(base * tiltSign, { immediate: true });
+      }
+    });
+  });
+
+  if (tiltSliderEl) {
+    tiltSliderEl.addEventListener("input", () => {
+      const v = Number(tiltSliderEl.value) || 0;
+      setTiltTargetAngle(v, { immediate: false });
+    });
+    tiltSliderEl.addEventListener("change", () => {
+      const v = Number(tiltSliderEl.value) || 0;
+      setTiltTargetAngle(v, { immediate: true });
+    });
+  }
+
+  if (tiltFineFormEl && tiltFineInputEl) {
+    tiltFineFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      setTiltTargetAngle(tiltFineInputEl.value, { immediate: true });
+    });
+  }
+
+  if (btnTiltReset) {
+    btnTiltReset.addEventListener("click", () => {
+      setTiltTargetAngle(0, { immediate: true, bothZero: true });
+    });
+  }
+
+  // Roving-tabindex fallback for focusgroup="toolbar wrap" when unsupported natively
+  const tiltToolbarEl = document.getElementById("tilt-axis-toolbar");
+  if (tiltToolbarEl && !("focusGroup" in HTMLElement.prototype)) {
+    const items = Array.from(tiltToolbarEl.querySelectorAll("button"));
+    items.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+    tiltToolbarEl.addEventListener("focusin", ({ target }) => {
+      if (items.includes(target)) {
+        items.forEach((b) => { b.tabIndex = b === target ? 0 : -1; });
+      }
+    });
+    tiltToolbarEl.addEventListener("keydown", (e) => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const rtl = getComputedStyle(tiltToolbarEl).direction === "rtl";
+      const stepMap = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+      let next = null;
+      if (e.key in stepMap) next = (idx + stepMap[e.key] + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        items[next].focus();
+      }
+    });
+  }
+
   // Sync 2 high-DPI Canvas charts on resize, orientation change, and container reflow
   window.addEventListener("resize", syncChartCanvases);
   window.addEventListener("orientationchange", () => setTimeout(syncChartCanvases, 120));
@@ -4299,6 +5673,7 @@
 
   // Init default UI state
   updateMasterThrottleUi(0);
+  updateTiltControlUi();
   setFlightStateUi("disarmed");
   syncChartCanvases();
   requestAnimationFrame(syncChartCanvases);
